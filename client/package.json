@@ -1,6 +1,6 @@
 {
   "name": "@jokerna/client",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "description": "JOKERNA web client — React + TypeScript + Vite PWA, RTL Arabic, playable Tarneeb vs bots; online mode wired for the Colyseus server.",

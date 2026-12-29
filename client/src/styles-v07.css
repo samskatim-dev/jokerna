@@ -1,0 +1,150 @@
+/* v0.7 — شاشة طاولة «٤٠٠» (تكملة styles-v06) */
+
+.fh-screen .table-bottom {
+  padding-bottom: 6px;
+}
+
+/* شريط الطلب */
+.fh-bid-bar {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.fh-bid-bar .btn {
+  order: 2;
+}
+
+.fh-bid-options {
+  order: 3;
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.fh-bid-chip {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: 11px;
+  border: 1px solid rgba(226, 183, 91, 0.35);
+  background: rgba(14, 22, 44, 0.85);
+  color: #f6e7c8;
+  font-family: var(--font-display, inherit);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.fh-bid-chip:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.fh-bid-chip.fh-bid-on {
+  background: linear-gradient(180deg, #e2b75b, #a97a22);
+  border-color: #f4d281;
+  color: #1a1206;
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 2px rgba(226, 183, 91, 0.45), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.fh-bid-note {
+  font-size: 12px;
+  color: #f6e7c8;
+  background: rgba(9, 16, 34, 0.72);
+  border: 1px solid rgba(226, 183, 91, 0.22);
+  border-radius: 10px;
+  padding: 4px 10px;
+}
+
+/* شريحة الحكم الكبة */
+.fh-trump-chip b {
+  color: #f26b6b;
+  letter-spacing: 0.5px;
+}
+
+/* شارات المقاعد */
+.fh-bid-pill {
+  background: rgba(31, 74, 122, 0.55);
+  border: 1px solid rgba(120, 170, 230, 0.4);
+  color: #dbe9fb;
+}
+
+.fh-bid-pill.fh-bid-made {
+  background: rgba(38, 110, 70, 0.55);
+  border-color: rgba(110, 208, 140, 0.5);
+  color: #d8f5e0;
+}
+
+.fh-bid-pill.fh-bid-miss {
+  background: rgba(120, 30, 38, 0.55);
+  border-color: rgba(226, 104, 95, 0.5);
+  color: #f7d6d3;
+}
+
+/* جدول ملخص الجولة — ٥ أعمدة: اللاعب · طلب · أخذ · النقاط · المجموع */
+.fh-summary-head,
+.fh-sum-row {
+  display: grid;
+  grid-template-columns: 1.3fr 0.55fr 0.55fr 0.7fr 0.8fr;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.fh-summary-head {
+  font-size: 10.5px;
+  color: var(--muted-2, #9aa4bd);
+  padding-bottom: 2px;
+}
+
+.fh-sum-row {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+}
+
+.fh-sum-row span {
+  color: var(--warm, #f6e7c8);
+  font-weight: 700;
+}
+
+.fh-sum-row b {
+  font-weight: 800;
+}
+
+.fh-sum-row em {
+  font-style: normal;
+  font-weight: 900;
+}
+
+.fh-plus {
+  color: #6fd08c;
+}
+
+.fh-minus {
+  color: #e2685f;
+}
+
+/* ورقة الحكم (الكبة) بلمسة حمرا خفيفة */
+.fh-trump-card .card,
+.fh-trump-card.card {
+  box-shadow: 0 0 0 1px rgba(226, 70, 70, 0.28), 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-height: 720px) {
+  .fh-bid-chip {
+    min-width: 34px;
+    height: 34px;
+    font-size: 15px;
+  }
+  .fh-bid-bar {
+    margin-bottom: 4px;
+    padding: 6px 10px;
+    row-gap: 6px;
+  }
+}
