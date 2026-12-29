@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './styles.css';
 import './styles-v04.css';
+import './styles-v05.css';
 import { applyCatalogPatches } from './data/estimation-catalog.ts';
 
 // بطاقة استيميشن الجاهزة قبل أول رسم

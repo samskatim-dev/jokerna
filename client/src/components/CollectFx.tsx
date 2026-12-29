@@ -2,33 +2,45 @@ import type { CSSProperties } from 'react';
 import type { Seat } from '@shared/index.ts';
 import { Avatar } from '../ui/Art.tsx';
 
-/** وين بتروح الأوراق عند الجمع — لمقعد الفائز. */
-export const COLLECT_TARGET: Record<Seat, { left: number; top: number }> = {
-  0: { left: 50, top: 140 },
-  1: { left: 104, top: 46 },
-  2: { left: 50, top: -30 },
-  3: { left: -4, top: 46 },
+/** نقاط بداية الأوراق على الطاولة (مركز كل مقعد نسبةً لمنطقة الورق .trick-area). */
+export const TRICK_CENTER: Record<Seat, { left: number; top: number }> = {
+  0: { left: 50, top: 100 },
+  1: { left: 78, top: 50 },
+  2: { left: 50, top: 0 },
+  3: { left: 22, top: 50 },
 };
 
-/** مدة حركة جمع الورق (ms) — الجولة التالية ما تبدأ قبلها. لازم تطابق COLLECT_MS بالهوك. */
-export const COLLECT_MOVE_MS = 1150;
+/** وين بتروح الأوراق عند الجمع — لمقعد الفائز. */
+export const COLLECT_TARGET: Record<Seat, { left: number; top: number }> = {
+  0: { left: 50, top: 138 },
+  1: { left: 98, top: 50 },
+  2: { left: 50, top: -28 },
+  3: { left: 2, top: 50 },
+};
+
+/** مدة حركة الكارت الواحد (ms) — توقّف أول عالطاولة، سفر بطيء لمقعد الفائز، وقفة، ثم اختفاء. */
+export const COLLECT_MOVE_MS = 1800;
+/** توقيت ظهور بانر الفائز (ms) — لما تقرب الأوراق من مقعده. */
+export const COLLECT_BANNER_DELAY_MS = 1150;
+/** إزاحة بداية كل ورقة عن اللي قبلها (ms) — موجة بطيئة واضحة. */
+export const COLLECT_CARD_STAGGER_MS = 55;
 
 /**
- * ستايل الكارت وقت الجمع: مسار بطيء واضح من وسط الطاولة لمقعد الفائز،
- * يوقف لحظة عند المقعد وبعدين يختفي.
+ * ستايل الكارت وقت الجمع: CSS keyframes (cardCollect) بتتحرك من مكانها عالطاولة
+ * لم��عد الفائز. ما منحط opacity:0 بالستايل المباشر — أول ما ينتركّب الكارت بيضل ظاهر
+ * عالطاولة مدة التوقّف، بعدها يسافر ببطء، وبالآخر يختفي.
  */
-export function collectCardStyle(winner: Seat, order: number): CSSProperties {
-  const t = COLLECT_TARGET[winner];
+export function collectCardStyle(winner: Seat, seat: Seat, order: number): CSSProperties {
+  const from = TRICK_CENTER[seat] ?? TRICK_CENTER[0];
+  const to = COLLECT_TARGET[winner] ?? COLLECT_TARGET[seat] ?? TRICK_CENTER[seat] ?? TRICK_CENTER[0];
   return {
-    animationDelay: `${order * 45}ms`,
-    left: `${t.left}%`,
-    top: `${t.top}%`,
-    transition: `left ${COLLECT_MOVE_MS}ms cubic-bezier(0.3, 0, 0.2, 1), top ${COLLECT_MOVE_MS}ms cubic-bezier(0.3, 0, 0.2, 1), opacity 0.4s ease ${COLLECT_MOVE_MS - 80}ms, scale ${COLLECT_MOVE_MS}ms ease, rotate ${COLLECT_MOVE_MS}ms ease`,
-    opacity: 0,
-    scale: '0.58',
-    rotate: '10deg',
-    zIndex: 9,
-  };
+    ['--cx0' as string]: `${from.left}%`,
+    ['--cy0' as string]: `${from.top}%`,
+    ['--cx1' as string]: `${to.left}%`,
+    ['--cy1' as string]: `${to.top}%`,
+    ['--collect-delay' as string]: `${order * COLLECT_CARD_STAGGER_MS}ms`,
+    zIndex: 9 + order,
+  } as CSSProperties;
 }
 
 /** بانر كبير واضح: مين أخذ الورق — اسم + صورة + النقاط. */

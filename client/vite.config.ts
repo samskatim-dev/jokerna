@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
-const pkgVersion = '0.4.0';
+const pkgVersion = '0.5.0';
 const buildStamp = `${pkgVersion}-${(process.env.GITHUB_SHA ?? Date.now().toString(36)).slice(0, 7)}`;
 
 // base './' so the same bundle works on GitHub Pages (/jokerna/) and any host.
@@ -15,7 +15,7 @@ export default defineConfig({
     {
       name: 'jokerna-cache-bust',
       transformIndexHtml(html) {
-        // كاش-باستنغ لملفات public (manifest/favicon) عشان الجوال يجيب النسخة الجديدة
+        // كاش-باستنغ لللفات public (manifest/favicon) عشان الجوال يجيب النسخة الجديدة
         return html
           .replace('./manifest.webmanifest', `./manifest.webmanifest?v=${buildStamp}`)
           .replace('./favicon.svg', `./favicon.svg?v=${buildStamp}`)

@@ -22,7 +22,7 @@ export function HomeScreen() {
   const quick = [
     { key: 'quick', icon: 'bolt', title: 'لعب سريع', sub: 'طرنيب ضد ٣ بوتات', action: () => { sfx.tap(); go({ name: 'table', gameId: 'tarneeb', variantId: 'classic', mode: 'solo' }); } },
     { key: 'friends', icon: 'friends', title: 'مع الأصدقاء', sub: 'أنشئ غرفة وادعُ', action: () => { sfx.tap(); go({ name: 'party', gameId: 'tarneeb' }); } },
-    { key: 'create', icon: 'plus', title: 'إنشاء غرفة', sub: 'رمز دعوة خاص', action: () => { sfx.tap(); go({ name: 'party', gameId: 'tarneeb' }); } },
+    { key: 'create', icon: 'plus', title: 'إنشاء%غرفة', sub: 'رمز دعوة خاص', action: () => { sfx.tap(); go({ name: 'party', gameId: 'tarneeb' }); } },
     { key: 'join', icon: 'lock', title: 'انضمام برمز', sub: 'عندك رمز؟', action: () => { sfx.tap(); setJoinOpen(true); } },
   ];
 
@@ -52,6 +52,10 @@ export function HomeScreen() {
             <Icon name="gem" size={16} />
             {profile.gems}
           </span>
+          <button type="button" className="icon-btn" aria-label="الأصدقاء" title="الأصدقاء" onClick={() => { sfx.tap(); go({ name: 'friends' }); }}>
+            <Icon name="friends" />
+            {friends.length > 0 && <span className="dot" />}
+          </button>
           <button type="button" className="icon-btn" aria-label="الإشعارات" onClick={() => setNotifOpen(true)}>
             <Icon name="info" />
             <span className="dot" />
@@ -86,30 +90,6 @@ export function HomeScreen() {
           </button>
         ))}
       </div>
-
-      <section className="section">
-        <SectionHeader title="أصدقاء متصلون" tag="تجريبي" action="كل الأصدقاء" onAction={() => go({ name: 'friends' })} />
-        {friends.length === 0 ? (
-          <div className="empty-line">ما في أصدقاء متصلين هلق — ادعُ حدا من صفحة الأصدقاء.</div>
-        ) : (
-          <div className="friends-strip">
-            {friends.map((f) => (
-              <button key={f.id} type="button" className="friend-chip" onClick={() => go({ name: 'party', gameId: 'tarneeb', inviteName: f.name })}>
-                <Avatar name={f.name} size={46} online />
-                <b>{f.name}</b>
-                <i>ادعُ</i>
-              </button>
-            ))}
-            <button type="button" className="friend-chip friend-add" onClick={() => go({ name: 'friends' })}>
-              <span className="friend-add-icon">
-                <Icon name="plus" />
-              </span>
-              <b>إضافة</b>
-              <i>صديق</i>
-            </button>
-          </div>
-        )}
-      </section>
 
       {recentGames.length > 0 && (
         <section className="section">
@@ -158,7 +138,7 @@ export function HomeScreen() {
         <div className="h-scroll">
           {DEMO_EVENTS.map((ev) => (
             <button key={ev.id} type="button" className="event-card" style={{ background: `linear-gradient(135deg, ${ev.accent[0]}, ${ev.accent[1]})` }} onClick={() => go({ name: 'events' })}>
-              <span className="event-status">{ev.status === 'open' ? 'التسجيل مفتوح' : ev.status === 'live' ? 'مباشر' : 'قريباً'}</span>
+              <span className="event-status">{ev.status === 'open' ? 'الثسثйيم مفتوح' : ev.status === 'live' ? 'مباشر' : 'قريباً'}</span>
               <b>{ev.title}</b>
               <i>{ev.game} · {ev.startsAt}</i>
               <span className="event-prize">

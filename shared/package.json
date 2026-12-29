@@ -1,6 +1,6 @@
 {
   "name": "@jokerna/shared",
-  "version": "0.1.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "JOKERNA shared game engines (Tarneeb rules, cards, seeded RNG, bots). Zero dependencies.",

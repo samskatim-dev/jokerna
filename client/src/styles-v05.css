@@ -1,0 +1,72 @@
+/* ==========================================================================
+   v0.5 — إصلاحات محمد بعد تجربة اللايف:
+   ١) الورق يضل ظاهر عالطاولة بعد آخر ورقة ثم يسافر ببطء لمقعد الفائز
+   ٢) يد اللاعب أكبر وأعلى
+   ٣) الأصدقاء ��ورق ايق؎نة بالواجهة)
+   ========================================================================== */
+
+/* ---------- ء) جمع الورق: توقؑ٩ على الطاولةءـ سفصر بطيء م وقفة عند الفائز إ	 اختفاء ---------- */
+
+.trick-card.trick-collecting {
+  /* نفس left/top/transform تبعت .trick-pos-N — بلا أي قفزة عند بداية الحركة */
+  left: var(--cx0);
+  top: var(--cy0);
+  /* مده: يغلل animation:none!important على .trick-collecting القديم */
+  animation: cardCollect 1.8s linear both !important;
+  animation-delay: var(--collect-delay, 0ms) !important;
+  pointer-events: none;
+  z-index: 9;
+}
+
+@keyframes cardCollect {
+  0%, 26% {
+    left: var(--cx0);
+    top: var(--cy0);
+    scale: 1;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.33, 0, 0.2, 1);
+  }
+  90% {
+    left: var(--cx1);
+    top: var(--cy1);
+    scale: 0.62;
+    opacity: 1;
+  }
+  100% {
+    left: var(--cx1);
+    top: var(--cy1);
+    scale: 0.55;
+    opacity: 0;
+  }
+}
+
+/* بانر الفائز يطلع وقت ما توصل الأوراق لمدقعده */
+.collect-banner {
+  animation-delay: 1.15s;
+}
+
+/* ---------- ٢) يد اللاعب: كروت أكبر وأقرب للطاولة ---------- */
+
+.hand {
+  --card-w: clamp(48px, 13.2vw, 84px);
+  padding-top: 24px;
+}
+
+.hand-slot + .hand-slot {
+  margin-inline-start: calc(var(--card-w) * -0.5);
+}
+
+.table-bottom {
+  padding-top: 0;
+  padding-bottom: calc(4px + env(safe-area-inset-bottom));
+}
+
+.hand-area {
+  margin-top: -20px;
+}
+
+/* الوضع الأفقي: أكبر من قبل وبلا ما يبلع الشاشة */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hand .card { --card-w: clamp(38px, 8.5vh, 58px); }
+  .hand-area { margin-top: -10px; }
+}
