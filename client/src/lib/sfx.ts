@@ -52,6 +52,10 @@ export const sfx = {
     blip(880, 0.14, 'sine', 0.05, 0.09);
   },
   lose: () => blip(180, 0.18, 'sawtooth', 0.04),
+  collect: () => {
+    blip(430, 0.05, 'sine', 0.025);
+    blip(560, 0.06, 'sine', 0.02, 0.05);
+  },
   coin: () => {
     blip(980, 0.06, 'square', 0.03);
     blip(1320, 0.08, 'square', 0.03, 0.05);

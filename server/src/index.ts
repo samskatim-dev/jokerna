@@ -8,7 +8,7 @@ const server = createJokernaServer({ quiet: process.env.NODE_ENV === 'production
 server
   .listen(port, host)
   .then(() => {
-    console.log(`JOKERNA server listening on http://${host}:${port} (health: /health, ws room: tarneeb)`);
+    console.log(`JOKERNA server listening on http://${host}:${port} (health: /health, ws rooms: tarneeb, trix)`);
   })
   .catch((err) => {
     console.error('Failed to start JOKERNA server', err);

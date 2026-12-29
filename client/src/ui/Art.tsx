@@ -41,24 +41,38 @@ export function Logo({ size = 48, withText = false }: { size?: number; withText?
   );
 }
 
-const ART_GLYPH: Record<GameInfo['art'], { main: string; back: string; corner: string }> = {
+const ART_GLYPH: Record<string, { main: string; back: string; corner: string }> = {
   tarneeb: { main: '♠', back: '♥', corner: '♦' },
   terks: { main: '♛', back: '♥', corner: '♣' },
-  baloot: { main: '♣', back: '♦', corner: '♠' },
   tarneeb400: { main: '♦', back: '♠', corner: '♥' },
   leekha: { main: '♥', back: '♣', corner: '♦' },
+  estimation: { main: '✦', back: '♠', corner: '♣' },
+  kout: { main: '★', back: '♥', corner: '♦' },
+  baloot: { main: '♣', back: '♦', corner: '♠' },
   hand: { main: '♣', back: '♥', corner: '♠' },
-  domino: { main: '⚁', back: '⚀', corner: '⚂' },
+  omani61: { main: '٦١', back: '♠', corner: '♥' },
+  tonj: { main: '♚', back: '♦', corner: '♣' },
+  shayeb: { main: '♚', back: '♥', corner: '♠' },
+  basra: { main: '①', back: '♦', corner: '♣' },
+  konkan: { main: '♠', back: '♣', corner: '♦' },
+  ronda: { main: '⚔', back: '♦', corner: '♣' },
+  rami: { main: '♣', back: '♠', corner: '♥' },
+  balootMaghreb: { main: '♠', back: '♥', corner: '♦' },
+  tarneebGulf: { main: '♠', back: '♦', corner: '♥' },
   jackaroo: { main: '♞', back: '♣', corner: '♥' },
-  ludo: { main: '⚄', back: '⚂', corner: '⚀' },
-  chess: { main: '♞', back: '♜', corner: '♝' },
+  tawla: { main: '⚄', back: '⚂', corner: '⚀' },
+  zahr: { main: '⚅', back: '⚂', corner: '⚀' },
+  domino: { main: '⚁', back: '⚀', corner: '⚂' },
   dama: { main: '⏺', back: '⏺', corner: '⏺' },
+  chess: { main: '♞', back: '♜', corner: '♝' },
+  mahibes: { main: '◎', back: '●', corner: '○' },
+  ludo: { main: '⚄', back: '⚂', corner: '⚀' },
   billiards: { main: '●', back: '●', corner: '●' },
 };
 
 /** غلاف اللعبة: بطاقات متراكبة + رمز اللعبة، بخلفية متدرجة خاصة بكل لعبة. */
 export function GameArt({ game, size = 120, round = false }: { game: GameInfo; size?: number; round?: boolean }) {
-  const g = ART_GLYPH[game.art];
+  const g = ART_GLYPH[game.art] ?? { main: '♠', back: '♥', corner: '♣' };
   const gid = `ga-${game.id}`;
   const w = size;
   const h = round ? size : Math.round(size * 0.78);

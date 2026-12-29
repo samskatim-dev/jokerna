@@ -1888,11 +1888,11 @@ a {
   position: relative;
   width: var(--w);
   height: calc(var(--w) * 1.42);
-  font-size: calc(var(--w) * 0.15);
-  border-radius: calc(var(--w) * 0.115);
-  background: linear-gradient(160deg, #fefcf6 0%, #f3ecdc 70%, #e6dcc6 100%);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-  color: #12182a;
+  font-size: calc(var(--w) * 0.2);
+  border-radius: calc(var(--w) * 0.1);
+  background: linear-gradient(165deg, #ffffff 0%, #f8f3ea 62%, #ece3d2 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 2px 6px rgba(0, 0, 0, 0.38), inset 0 0 0 1px rgba(0, 0, 0, 0.07);
+  color: #0b1020;
   user-select: none;
   flex-shrink: 0;
   overflow: hidden;
@@ -1907,8 +1907,8 @@ a {
 .card-md { --w: 64px; }
 .card-lg { --w: 82px; }
 
-.card-red { color: #b0122b; }
-.card-black { color: #12182a; }
+.card-red { color: #c8102e; }
+.card-black { color: #0b1020; }
 
 .card-corner {
   position: absolute;
@@ -1919,15 +1919,15 @@ a {
   font-weight: 700;
 }
 
-.card-corner b { font-size: 1.2em; letter-spacing: -0.03em; }
-.card-corner i { font-style: normal; font-size: 1em; }
+.card-corner b { font-size: 1.32em; font-weight: 800; letter-spacing: -0.04em; line-height: 0.9; }
+.card-corner i { font-style: normal; font-size: 1.18em; line-height: 0.95; }
 
-.card-corner-tl { top: 0.32em; inset-inline-start: 0.34em; }
-.card-corner-br { bottom: 0.32em; inset-inline-end: 0.34em; transform: rotate(180deg); }
+.card-corner-tl { top: 0.24em; inset-inline-start: 0.28em; }
+.card-corner-br { bottom: 0.24em; inset-inline-end: 0.28em; transform: rotate(180deg); }
 
 .card-center {
   position: absolute;
-  inset: 14% 12%;
+  inset: 16% 13%;
   display: grid;
   place-items: center;
 }
@@ -1943,12 +1943,12 @@ a {
 
 .card-pips i {
   font-style: normal;
-  font-size: 1.1em;
+  font-size: 1.22em;
   line-height: 1;
 }
 
 .card-ace {
-  font-size: 3.2em;
+  font-size: 3.5em;
   line-height: 1;
 }
 
@@ -1966,15 +1966,15 @@ a {
 }
 
 .card-face b {
-  font-size: 1.8em;
+  font-size: 2em;
   line-height: 1;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .card-face i {
   font-style: normal;
-  font-size: 1.1em;
-  opacity: 0.85;
+  font-size: 1.2em;
+  opacity: 0.9;
 }
 
 .card-back {
@@ -2015,7 +2015,7 @@ a {
 
 .card-playable {
   cursor: pointer;
-  box-shadow: 0 0 0 1.5px rgba(212, 164, 71, 0.85), 0 6px 16px rgba(212, 164, 71, 0.28);
+  box-shadow: 0 0 0 1.5px rgba(212, 164, 71, 0.9), 0 4px 12px rgba(212, 164, 71, 0.24);
 }
 
 .card-playable:hover {
@@ -2029,8 +2029,10 @@ a {
 
 .card-selected,
 .card-playable.card-selected {
-  transform: translateY(-18px) scale(1.05);
-  box-shadow: 0 0 0 2px var(--gold-300), 0 14px 26px rgba(0, 0, 0, 0.55), 0 0 22px rgba(212, 164, 71, 0.45);
+  transform: translateY(-20px) scale(1.07);
+  outline: 2px solid var(--gold-300);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px rgba(247, 227, 168, 0.35), 0 16px 28px rgba(0, 0, 0, 0.55), 0 0 24px rgba(212, 164, 71, 0.5);
   z-index: 5;
 }
 
@@ -2384,7 +2386,12 @@ a {
 
 .trick-card {
   position: absolute;
-  animation: trickIn 0.28s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation: trickIn 0.34s cubic-bezier(0.16, 0.84, 0.3, 1) both;
+}
+
+.trick-collecting {
+  animation: none !important;
+  pointer-events: none;
 }
 
 .trick-card .card {
@@ -2395,8 +2402,8 @@ a {
 @keyframes trickIn {
   from {
     opacity: 0;
-    translate: 0 -14px;
-    scale: 0.9;
+    translate: 0 -20px;
+    scale: 0.86;
   }
   to {
     opacity: 1;
@@ -2543,7 +2550,7 @@ a {
 }
 
 .hand {
-  --card-w: clamp(38px, 9.6vw, 62px);
+  --card-w: clamp(34px, 9vw, 60px);
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -2558,7 +2565,7 @@ a {
 }
 
 .hand-slot + .hand-slot {
-  margin-inline-start: calc(var(--card-w) * -0.34);
+  margin-inline-start: calc(var(--card-w) * -0.22);
 }
 
 .hand .card,
@@ -3316,6 +3323,267 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+
+
+/* ==========================================================================
+   v0.3 — جمع الورق · تركس · مكتبة البلاد · تصميم أوضح
+   ========================================================================== */
+
+/* إعدادات الأجهزة الضعيفة: إيقاف كل الحركة */
+.app-shell.no-anim *,
+.app-shell.no-anim *::before,
+.app-shell.no-anim *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* مؤشر الفائز + الكيس اللي بتنتقل إله الأوراق */
+.seat-collect {
+  border-color: var(--gold-300) !important;
+  box-shadow: 0 0 0 2px var(--gold-300), 0 0 26px rgba(247, 227, 168, 0.55) !important;
+  animation: seatWinPulse 0.72s ease both;
+}
+
+@keyframes seatWinPulse {
+  0% { scale: 1; }
+  35% { scale: 1.07; }
+  100% { scale: 1; }
+}
+
+.collect-pouch {
+  position: absolute;
+  z-index: 8;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(3, 9, 20, 0.82);
+  border: 1px solid var(--gold-400);
+  box-shadow: 0 0 18px rgba(247, 227, 168, 0.45);
+  font-size: 9.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: pouchPop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+.collect-pouch b { color: var(--gold-300); font-size: 11px; }
+
+@keyframes pouchPop {
+  0% { opacity: 0; scale: 0.6; }
+  60% { opacity: 1; scale: 1.08; }
+  100% { opacity: 1; scale: 1; }
+}
+
+.pill-win {
+  background: var(--grad-gold);
+  color: #1d1403;
+  animation: pouchPop 0.4s ease both;
+}
+
+.pill-score {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--warm);
+  border: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 11px;
+}
+
+.trix-pos { color: var(--good) !important; }
+.trix-neg { color: var(--bad) !important; }
+
+/* ---------- تركس ---------- */
+
+.trix-scores {
+  margin-inline-start: auto;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 1px 8px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+}
+
+.trix-score-box {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 9px;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+.trix-score-box b {
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: var(--warm);
+}
+
+.trix-score-me span { color: var(--gold-300); }
+.trix-score-me b { color: var(--gold-300); }
+.trix-score-king span::after { content: ' ♛'; color: var(--gold-400); }
+
+.trix-contract-chip {
+  flex-direction: column;
+  gap: 0;
+  text-align: center;
+  padding: 5px 14px;
+  border-radius: 14px;
+}
+
+.trix-contract-chip b { font-family: var(--font-display); font-size: 14px; }
+.trix-contract-chip i { font-style: normal; font-size: 9.5px; color: var(--muted); }
+.trix-contract-plus { border-color: var(--gold-400); box-shadow: 0 0 14px rgba(212, 164, 71, 0.25); }
+
+.trix-board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  width: min(100%, 300px);
+  pointer-events: none;
+}
+
+.trix-suit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: rgba(3, 9, 20, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 10px;
+  color: var(--muted);
+  min-height: 46px;
+}
+
+.trix-suit-open { border-color: var(--line-gold); }
+.trix-suit-glyph { font-size: 20px; line-height: 1; }
+.trix-suit-red .trix-suit-glyph { color: #f87171; }
+.trix-suit-black .trix-suit-glyph { color: #e2e8f0; }
+.trix-edge { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+.trix-edge i { font-style: normal; font-size: 8px; color: var(--muted-2); }
+.trix-edge b { font-family: var(--font-display); font-size: 14px; color: var(--gold-300); }
+.trix-mid { margin-inline-start: auto; font-size: 9px; color: var(--muted-2); }
+.trix-closed { font-size: 9px; color: var(--muted-2); line-height: 1.3; }
+
+.contract-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+
+.contract-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  color: var(--warm);
+  text-align: start;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.contract-btn:active { transform: scale(0.98); border-color: var(--line-gold); }
+
+.contract-glyph {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  background: rgba(248, 113, 113, 0.16);
+  color: #fca5a5;
+  flex-shrink: 0;
+}
+
+.contract-plus .contract-glyph { background: rgba(212, 164, 71, 0.2); color: var(--gold-300); }
+.contract-text { display: flex; flex-direction: column; gap: 1px; }
+.contract-text b { font-size: 14px; }
+.contract-text i { font-style: normal; font-size: 10.5px; color: var(--muted); }
+
+.double-grid { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 6px 0 14px; }
+.double-card { padding: 4px; border-radius: 14px; border: 2px solid transparent; }
+.double-card-on { border-color: var(--gold-300); box-shadow: 0 0 16px rgba(247, 227, 168, 0.35); }
+
+.trix-summary { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.trix-sum-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 12px;
+}
+.trix-sum-row span { flex: 1; color: var(--muted); }
+.trix-sum-row b { font-family: var(--font-display); font-size: 14px; }
+.trix-sum-row i { font-style: normal; min-width: 42px; text-align: end; color: var(--muted-2); font-size: 11px; }
+.trix-sum-me { background: rgba(212, 164, 71, 0.12); border: 1px solid var(--line-gold); }
+
+.trix-standings { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+.trix-stand-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.trix-stand-place {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--muted);
+}
+.trix-stand-top .trix-stand-place { background: var(--grad-gold); color: #1d1403; font-weight: 800; }
+.trix-stand-row b { flex: 1; font-size: 12.5px; }
+.trix-stand-row em { font-style: normal; font-family: var(--font-display); font-size: 15px; }
+
+/* ---------- مكتبة البلاد ---------- */
+
+.chip-row-country { flex-wrap: wrap; overflow: visible; }
+.chip-country { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; }
+.library-note { font-size: 11px; color: var(--muted-2); margin: 2px 2px 10px; }
+.game-tile-country { font-style: normal; font-size: 9.5px; color: var(--muted-2); display: block; margin-top: 1px; }
+.country-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.country-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--warm);
+}
+.country-more { color: var(--gold-300); }
+.source-list { margin: 0; padding-inline-start: 18px; font-size: 11px; color: var(--muted-2); line-height: 1.9; }
+.variant-card-static { opacity: 0.85; }
+
+.detail-cta-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.detail-cta-3 .btn-big { grid-column: 1 / -1; }
+.detail-cta-2 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+
+@media (max-width: 380px) {
+  .trix-scores { gap: 1px 5px; padding: 3px 6px; }
+  .trix-score-box { font-size: 8px; }
+  .trix-score-box b { font-size: 11px; }
+  .trix-board { gap: 4px; }
+  .trix-suit { padding: 4px 6px; min-height: 40px; }
 }
 
 /* ---------- Responsive ---------- */

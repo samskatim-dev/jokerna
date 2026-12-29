@@ -15,5 +15,8 @@ export class JokernaRoomState extends Schema {
   @type('number') round: number = 0;
   @type('number') teamScoreA: number = 0;
   @type('number') teamScoreB: number = 0;
+  @type('number') deal: number = 0;
+  @type('number') kingdom: number = 0;
+  @type('string') scoresJson: string = '';
   @type('number') startedAt: number = 0;
 }

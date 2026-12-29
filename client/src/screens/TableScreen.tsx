@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   cardId,
   legalBids,
@@ -16,7 +16,7 @@ import { useTarneebGame } from '../game/useTarneebGame.ts';
 import { CardView } from '../components/CardView.tsx';
 import { Avatar } from '../ui/Art.tsx';
 import { Icon, Modal, Toggle, cx } from '../ui/kit.tsx';
-import { DEFAULT_SEAT_NAMES, SUIT_GLYPH, SUIT_NAMES, seatRole, statusLine, trumpLabel } from '../lib/format.ts';
+import { DEFAULT_SEAT_NAMES, SUIT_GLYPH, SUIT_NAMES, seatLabel, seatRole, statusLine, trumpLabel } from '../lib/format.ts';
 import { sfx } from '../lib/sfx.ts';
 import { QUICK_CHAT } from '../data/demo.ts';
 import { toast } from '../lib/toast.ts';
@@ -30,14 +30,14 @@ function lastBidOf(state: TarneebState, seat: Seat): number | 'pass' | null {
   return null;
 }
 
-function SeatPanel({ state, seat, pos, names }: { state: TarneebState; seat: Seat; pos: 'top' | 'left' | 'right' | 'bottom'; names: Partial<Record<Seat, string>> }) {
+function SeatPanel({ state, seat, pos, names, collectWin }: { state: TarneebState; seat: Seat; pos: 'top' | 'left' | 'right' | 'bottom'; names: Partial<Record<Seat, string>>; collectWin?: boolean }) {
   const isTurn = activePhase(state) && state.turn === seat;
   const bid = lastBidOf(state, seat);
   const isDeclarer = state.declarer === seat;
   const name = seat === 0 ? 'أنت' : names[seat] ?? DEFAULT_SEAT_NAMES[seat];
   const cardsLeft = state.hands[seat]?.length ?? 0;
   return (
-    <div className={cx('seat', `seat-${pos}`, isTurn && 'seat-turn', isDeclarer && 'seat-declarer')}>
+    <div className={cx('seat', `seat-${pos}`, isTurn && 'seat-turn', isDeclarer && 'seat-declarer', collectWin && 'seat-collect')}>
       <span className="seat-avatar-wrap">
         <Avatar name={name} size={pos === 'top' ? 44 : 38} ring={isTurn} />
         {isDeclarer && (
@@ -51,6 +51,7 @@ function SeatPanel({ state, seat, pos, names }: { state: TarneebState; seat: Sea
         <i>{seatRole(seat)}</i>
       </span>
       <span className="seat-chips">
+        {collectWin && <span className="pill pill-win">فائز</span>}
         {bid !== null && <span className={cx('pill', bid === 'pass' ? 'pill-pass' : 'pill-bid')}>{bid === 'pass' ? 'بسّ' : `نادى ${bid}`}</span>}
         {state.phase === 'playing' && <span className="pill pill-tricks">{state.tricksWon[seat]} أكلات</span>}
         {isDeclarer && state.trump && <span className="pill pill-trump">{trumpLabel(state.trump)}</span>}
@@ -67,9 +68,40 @@ function SeatPanel({ state, seat, pos, names }: { state: TarneebState; seat: Sea
   );
 }
 
-function TrickCard({ pc, seat, trumpSuit, order }: { pc: PlayedCard; seat: Seat; trumpSuit: string | null; order: number }) {
+/** وين بتروح الأوراق عند الجمع — لمقعد الفائز. */
+const COLLECT_TARGET: Record<Seat, { left: number; top: number }> = {
+  0: { left: 50, top: 138 },
+  1: { left: 100, top: 50 },
+  2: { left: 50, top: -34 },
+  3: { left: 0, top: 50 },
+};
+
+function TrickCard({
+  pc,
+  seat,
+  trumpSuit,
+  order,
+  collecting,
+  winner,
+}: {
+  pc: PlayedCard;
+  seat: Seat;
+  trumpSuit: string | null;
+  order: number;
+  collecting?: boolean;
+  winner?: Seat;
+}) {
+  const style: CSSProperties = { animationDelay: `${order * 10}ms` };
+  if (collecting && winner !== undefined) {
+    const target = COLLECT_TARGET[winner];
+    style.left = `${target.left}%`;
+    style.top = `${target.top}%`;
+    style.transition = 'left 0.62s cubic-bezier(0.35, 0, 0.2, 1), top 0.62s cubic-bezier(0.35, 0, 0.2, 1), opacity 0.18s ease 0.5s, scale 0.62s ease';
+    style.opacity = 0;
+    style.scale = '0.72';
+  }
   return (
-    <div className={`trick-card trick-pos-${seat}`} style={{ animationDelay: `${order * 10}ms` }}>
+    <div className={cx('trick-card', `trick-pos-${seat}`, collecting && 'trick-collecting')} style={style}>
       <CardView card={pc.card} size="lg" isTrump={!!trumpSuit && pc.card.suit === trumpSuit} />
     </div>
   );
@@ -125,7 +157,8 @@ export function TableScreen({
   mode?: 'solo' | 'party';
 }) {
   const { data, back, update, updateProfile, updateSettings } = useApp();
-  const game = useTarneebGame({ variantId, seatNames: seatNames ?? {}, botDelayMs: 800 });
+  const animationsOn = data.settings.animations !== false && !data.settings.reduceMotion;
+  const game = useTarneebGame({ variantId, seatNames: seatNames ?? {}, botDelayMs: 800, animations: animationsOn });
   const startedRef = useRef(false);
   const scoredRef = useRef<string>('');
   const [picked, setPicked] = useState<string | null>(null);
@@ -196,9 +229,12 @@ export function TableScreen({
   const bids = state.phase === 'bidding' && state.turn === 0 ? legalBids(state) : [];
   const trumps = state.phase === 'trump' && state.turn === 0 ? legalTrumps(state) : [];
   const waitingOnBot = active && !yourTurn;
-  const status = statusLine(state, names);
+  const status = game.collectFx
+    ? `${seatLabel(game.collectFx.winner, names)} أخذ الأكلة…`
+    : statusLine(state, names);
 
   const playCard = (id: string) => {
+    if (game.collecting) return; // استنى جمع الورق يخلص
     if (picked === id) {
       game.humanPlay(id);
       setPicked(null);
@@ -256,9 +292,9 @@ export function TableScreen({
         <div className="felt-vignette" aria-hidden="true" />
         <div className="felt-ring" aria-hidden="true" />
 
-        <SeatPanel state={state} seat={2} pos="top" names={names} />
-        <SeatPanel state={state} seat={1} pos="right" names={names} />
-        <SeatPanel state={state} seat={3} pos="left" names={names} />
+        <SeatPanel state={state} seat={2} pos="top" names={names} collectWin={game.collectFx?.winner === 2} />
+        <SeatPanel state={state} seat={1} pos="right" names={names} collectWin={game.collectFx?.winner === 1} />
+        <SeatPanel state={state} seat={3} pos="left" names={names} collectWin={game.collectFx?.winner === 3} />
 
         <div className="table-center">
           {state.trump && (
@@ -268,9 +304,31 @@ export function TableScreen({
             </div>
           )}
           <div className="trick-area">
-            {state.trick.map((pc, i) => (
-              <TrickCard key={`${state.round}-${state.seq}-${pc.seat}`} pc={pc} seat={pc.seat} trumpSuit={trumpSuit} order={i} />
-            ))}
+            {game.collectFx
+              ? game.collectFx.cards.map((pc, i) => (
+                  <TrickCard
+                    key={`collect-${game.collectFx!.id}-${pc.seat}`}
+                    pc={pc}
+                    seat={pc.seat}
+                    trumpSuit={trumpSuit}
+                    order={i}
+                    collecting
+                    winner={game.collectFx!.winner}
+                  />
+                ))
+              : state.trick.map((pc, i) => (
+                  <TrickCard key={`${state.round}-${state.seq}-${pc.seat}`} pc={pc} seat={pc.seat} trumpSuit={trumpSuit} order={i} />
+                ))}
+            {game.collectFx && (
+              <div
+                className="collect-pouch"
+                key={`pouch-${game.collectFx.id}`}
+                style={{ left: `${COLLECT_TARGET[game.collectFx.winner].left}%`, top: `${COLLECT_TARGET[game.collectFx.winner].top}%` }}
+              >
+                <b>{seatLabel(game.collectFx.winner, names)}</b>
+                <span>أخذ الأكلة</span>
+              </div>
+            )}
           </div>
           {state.trick.length === 0 && state.phase === 'playing' && state.lastTrick && (
             <div className="center-note" key={`lt-${state.seq}`}>
@@ -323,12 +381,12 @@ export function TableScreen({
           <div className="hand-head">
             <span>أوراقك ({state.hands[0].length})</span>
             {state.trump && state.phase === 'playing' && <span className="hand-trump">الحكم: {trumpLabel(state.trump)}</span>}
-            {picked && <button type="button" className="play-confirm" onClick={() => { game.humanPlay(picked); setPicked(null); }}>العب الورقة</button>}
+            {picked && !game.collecting && <button type="button" className="play-confirm" onClick={() => { game.humanPlay(picked); setPicked(null); }}>العب الورقة</button>}
           </div>
           <div className="hand" role="group" aria-label="أوراقك">
             {sortedHand.map((card, i) => {
               const id = cardId(card);
-              const canPlay = legalIds ? legalIds.has(id) : false;
+              const canPlay = (legalIds ? legalIds.has(id) : false) && !game.collecting;
               const dim = state.phase === 'playing' && state.turn === 0 && !!legalIds && !canPlay;
               return (
                 <div key={`${state.round}-${id}`} className="hand-slot" style={{ zIndex: picked === id ? 60 : i + 1 }}>
@@ -375,7 +433,7 @@ export function TableScreen({
         </Modal>
       )}
 
-      {state.phase === 'roundEnd' && state.roundSummary && (
+      {state.phase === 'roundEnd' && state.roundSummary && !game.collecting && (
         <Modal
           open
           kicker={`نتيجة الجولة ${state.roundSummary.round}`}
@@ -386,7 +444,7 @@ export function TableScreen({
         </Modal>
       )}
 
-      {state.phase === 'gameEnd' && (
+      {state.phase === 'gameEnd' && !game.collecting && (
         <Modal
           open
           kicker={`نهاية اللعبة — ${state.history.length} جولات`}
@@ -461,6 +519,10 @@ export function TableScreen({
             <div className="setting-row">
               <span>تقليل الحركة</span>
               <Toggle on={data.settings.reduceMotion} onChange={(v) => updateSettings({ reduceMotion: v })} label="تقليل الحركة" />
+            </div>
+            <div className="setting-row">
+              <span>أنيميشن جمع الورق</span>
+              <Toggle on={data.settings.animations !== false} onChange={(v) => updateSettings({ animations: v })} label="أنيميشن جمع الورق" />
             </div>
             <div className="setting-row">
               <span>سرعة البوتات</span>

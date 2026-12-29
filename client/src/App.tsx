@@ -5,6 +5,7 @@ import { HomeScreen } from './screens/HomeScreen.tsx';
 import { GameDetailScreen, LibraryScreen } from './screens/LibraryScreen.tsx';
 import { PartyScreen } from './screens/PartyScreen.tsx';
 import { TableScreen } from './screens/TableScreen.tsx';
+import { TrixTableScreen } from './screens/TrixTableScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
 import { ClubsScreen, FriendsScreen, LeaderboardScreen } from './screens/SocialScreens.tsx';
 import { EventsScreen } from './screens/EventsScreen.tsx';
@@ -34,6 +35,9 @@ function ScreenRouter() {
     case 'party':
       return <PartyScreen gameId={route.gameId} code={route.code} />;
     case 'table':
+      if (route.gameId === 'terks') {
+        return <TrixTableScreen variantId={route.variantId} code={route.code} seatNames={route.seatNames} mode={route.mode} />;
+      }
       return <TableScreen variantId={route.variantId} code={route.code} seatNames={route.seatNames} mode={route.mode} />;
     case 'profile':
       return <ProfileScreen />;
@@ -89,7 +93,7 @@ function Chrome() {
 }
 
 function Shell() {
-  const { route } = useApp();
+  const { route, data } = useApp();
   const [splash, setSplash] = useState(true);
   useEffect(() => {
     const t = window.setTimeout(() => setSplash(false), 1500);
@@ -97,7 +101,7 @@ function Shell() {
   }, []);
 
   return (
-    <div className={cx('app-shell', route.name === 'table' && 'app-table')}>
+    <div className={cx('app-shell', route.name === 'table' && 'app-table', (data.settings.reduceMotion || data.settings.animations === false) && 'no-anim')}>
       {splash && <Splash />}
       <div className="screen-wrap" aria-hidden={splash ? true : undefined}>
         <ScreenRouter />

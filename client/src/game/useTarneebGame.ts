@@ -11,6 +11,7 @@ import {
 } from '@shared/index.ts';
 import { sfx } from '../lib/sfx.ts';
 import { seatLabel, trumpLabel } from '../lib/format.ts';
+import { useCollectFx, type CollectFx } from './useCollectFx.ts';
 
 export const HUMAN_SEAT: Seat = 0;
 const BOT_DELAY_MS = 800;
@@ -28,6 +29,8 @@ export interface TarneebGameOptions {
   variantId?: string;
   seatNames?: Partial<Record<Seat, string>>;
   botDelayMs?: number;
+  /** أنيميشن جمع الورق — بيتقفل من الإعدادات للأجهزة الضعيفة. */
+  animations?: boolean;
 }
 
 export type SeatNames = Partial<Record<Seat, string>>;
@@ -71,6 +74,8 @@ export function useTarneebGame(options: TarneebGameOptions = {}) {
   const [log, setLog] = useState<GameLogEntry[]>([]);
   const [variantId, setVariantId] = useState(options.variantId ?? 'classic');
   const [botDelay, setBotDelay] = useState(options.botDelayMs ?? BOT_DELAY_MS);
+  const animEnabled = options.animations !== false;
+  const { collectFx, collecting, trigger: triggerCollect } = useCollectFx(animEnabled);
   const stateRef = useRef<TarneebState | null>(null);
   const timerRef = useRef<number | null>(null);
   const logIdRef = useRef(0);
@@ -119,6 +124,13 @@ export function useTarneebGame(options: TarneebGameOptions = {}) {
         stateRef.current = res.state;
         setState(res.state);
         appendLog(res.events, prev.round);
+        // جمع الورق: مرة وحدة لكل أكلة (المفتاح من رقم اللعبة + seq) — ما بتنعاد لو انقطع الاتصال.
+        for (const ev of res.events) {
+          if (ev.type === 'trickWon') {
+            triggerCollect(`${prev.round}:${res.state.seq}`, ev.winner, ev.cards, 0);
+            if (sound) sfx.collect();
+          }
+        }
         if (sound) {
           if (action.type === 'play') sfx.card();
           else if (action.type === 'bid' || action.type === 'chooseTrump') sfx.bid();
@@ -133,6 +145,7 @@ export function useTarneebGame(options: TarneebGameOptions = {}) {
   // دور البوتات: حركة وحدة كل botDelay حتى يرجع الدور للاعب.
   useEffect(() => {
     if (!state) return;
+    if (collecting) return; // الجولة التالية ما بتبدأ قبل ما تخلص حركة جمع الورق
     const active = state.phase === 'bidding' || state.phase === 'trump' || state.phase === 'playing';
     if (!active) return;
     if (state.turn === HUMAN_SEAT) return;
@@ -147,7 +160,7 @@ export function useTarneebGame(options: TarneebGameOptions = {}) {
     return () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
     };
-  }, [state, botDelay, apply]);
+  }, [state, botDelay, apply, collecting]);
 
   const humanBid = useCallback((value: number | 'pass') => apply({ type: 'bid', seat: HUMAN_SEAT, value }), [apply]);
   const humanTrump = useCallback((trump: Trump) => apply({ type: 'chooseTrump', seat: HUMAN_SEAT, trump }), [apply]);
@@ -167,6 +180,8 @@ export function useTarneebGame(options: TarneebGameOptions = {}) {
     humanTrump,
     humanPlay,
     nextRound,
+    collectFx,
+    collecting,
   };
 }
 

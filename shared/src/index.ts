@@ -4,3 +4,7 @@ export * from './tarneeb/types.ts';
 export * from './tarneeb/variants.ts';
 export * from './tarneeb/engine.ts';
 export * from './tarneeb/bot.ts';
+export * from './trix/types.ts';
+export * from './trix/variants.ts';
+export * from './trix/engine.ts';
+export * from './trix/bot.ts';

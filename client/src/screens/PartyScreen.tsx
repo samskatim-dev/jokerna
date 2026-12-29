@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useApp } from '../state/app.tsx';
 import { BOT_NAMES, DEMO_FRIENDS } from '../data/demo.ts';
 import { GAMES, getGame } from '../data/games.ts';
-import { VARIANTS } from '@shared/index.ts';
+import { TRIX_VARIANTS, VARIANTS } from '@shared/index.ts';
 import { Avatar, GameArt } from '../ui/Art.tsx';
 import { Icon } from '../ui/kit.tsx';
 import { toast } from '../lib/toast.ts';
@@ -61,7 +61,20 @@ export function PartyScreen({ gameId = 'tarneeb', code }: { gameId?: string; cod
   const [ready, setReady] = useState(false);
   const [invited, setInvited] = useState<string[]>([]);
 
-  const variants = useMemo(() => Object.values(VARIANTS), []);
+  const variants = useMemo(() => {
+    if (game.id === 'terks') {
+      return Object.values(TRIX_VARIANTS).map((v) => ({
+        id: v.id,
+        nameAr: v.nameAr,
+        note: `${v.kingdoms} ${v.kingdoms === 1 ? 'مملكة' : 'ممالك'} · ${v.doubling ? 'تدبيل' : 'بلا تدبيل'}${v.heartsLeadRestricted ? '' : ' · كبة حرة'}`,
+      }));
+    }
+    return Object.values(VARIANTS).map((v) => ({
+      id: v.id,
+      nameAr: v.nameAr,
+      note: `حتى ${v.targetScore} نقطة${v.allowNoTrump ? ' · بلا حكم' : ''}${v.mustTrumpWhenVoid ? ' · حكم إجباري' : ''}`,
+    }));
+  }, [game.id]);
   const activeVariant = variants.find((v) => v.id === variantId) ?? variants[0];
   const link = `${window.location.origin}${window.location.pathname}#/join/${roomCode}`;
 
@@ -173,7 +186,7 @@ export function PartyScreen({ gameId = 'tarneeb', code }: { gameId?: string; cod
           ))}
         </div>
         <p className="seat-note">
-          الفرق: فريقك = مقعد ١ + مقعد ٣ (قبالك) · الخصم = مقعد ٢ + مقعد ٤. المقاعد الفاضية: {openCount}.
+          {game.teams ? 'الفرق: فريقك = مقعد ١ + مقعد ٣ (قبالك) · الخصم = مقعد ٢ + مقعد ٤.' : 'هاللعبة فردية — كل لاعب إلو نقاطه.'} المقاعد الفاضية: {openCount}.
         </p>
       </section>
 
@@ -183,7 +196,7 @@ export function PartyScreen({ gameId = 'tarneeb', code }: { gameId?: string; cod
           {variants.map((v) => (
             <button key={v.id} type="button" className={`variant-card ${variantId === v.id ? 'variant-active' : ''}`} onClick={() => { sfx.tap(); setVariantId(v.id); }}>
               <b>{v.nameAr}</b>
-              <i>حتى {v.targetScore} نقطة{v.allowNoTrump ? ' · بلا حكم' : ''}{v.mustTrumpWhenVoid ? ' · حكم إجباري' : ''}</i>
+              <i>{v.note}</i>
               {variantId === v.id && <Icon name="check" size={18} />}
             </button>
           ))}

@@ -33,6 +33,8 @@ export interface Profile {
 export interface AppSettings {
   sound: boolean;
   reduceMotion: boolean;
+  /** أنيميشن جمع الورق ونقلها للفائز (بيتقفل للأجهزة الضعيفة). */
+  animations: boolean;
 }
 
 export interface AppData {
@@ -61,7 +63,7 @@ const DEFAULT_DATA: AppData = {
     coins: 250,
     gems: 12,
   },
-  settings: { sound: true, reduceMotion: false },
+  settings: { sound: true, reduceMotion: false, animations: true },
   recent: [],
   friends: ['f1', 'f2', 'f3', 'f6'],
   owned: [],
@@ -136,7 +138,15 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<AppData>(() => ({ ...DEFAULT_DATA, ...loadJson<Partial<AppData>>(STORAGE_KEY, {}) }));
+  const [data, setData] = useState<AppData>(() => {
+    const stored = loadJson<Partial<AppData>>(STORAGE_KEY, {});
+    return {
+      ...DEFAULT_DATA,
+      ...stored,
+      settings: { ...DEFAULT_DATA.settings, ...(stored.settings ?? {}) },
+      profile: { ...DEFAULT_DATA.profile, ...(stored.profile ?? {}) },
+    };
+  });
   const [stack, setStack] = useState<Route[]>(() => [parseHash()]);
 
   useEffect(() => {
