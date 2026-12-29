@@ -11,7 +11,8 @@
     "useDefineForClassFields": false,
     "resolveJsonModule": true,
     "lib": ["ES2022"],
-    "types": ["node"]
+    "types": ["node"],
+    "allowImportingTsExtensions": true
   },
   "include": ["src/**/*.ts", "test/**/*.ts"]
 }
