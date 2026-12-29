@@ -1,5 +1,5 @@
 /* JOKERNA service worker: app-shell offline cache (static preview). */
-const CACHE = 'jokerna-shell-v1';
+const CACHE = 'jokerna-shell-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -21,6 +21,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // Never cache the API or websockets.
+  if (url.pathname.includes('/health') && url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
   if (req.mode === 'navigate') {

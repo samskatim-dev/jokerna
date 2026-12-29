@@ -1,33 +1,42 @@
 # JOKERNA — PROGRESS
 
-آخر تحديث: 2026-12-29 14:50 (نهاية المرحلة ١)
+آخر تحديث: 2026-12-29 (بداية المرحلة ٢ — إعادة تصميم شاملة v0.2)
 
-## الحالة — كل شيء أخضر
+## توجيه محمد (أولويات المرحلة ٢)
+«CRITICAL REDESIGN AND COMPLETE PRODUCT UPGRADE»: دراسة جواكر → تدقيق → هوية جديدة (Midnight Navy / Royal Blue / Luxury Gold / Warm White / Gray) → إعادة بناء كل الشاشات → محرّكات حقيقية (طرنيب ثم تركس…) → اختبار بصري → النظام الحقيقي وإفصاح واضح عن الإعداد الخارجي.
 
-- [x] تحليل البيئة وتوثيقه — `docs/ENVIRONMENT.md`
-- [x] محرّك الطرنيب `shared/` (بلا تبعيات) + 31 اختبار — نجح محلياً وعلى CI (Node 24)
-- [x] السيرفر `server/`: Express + Colyseus 0.18، `/health`، `/api/variants`، غرفة `tarneeb` — typecheck + 3 اختبارات health نجحت على CI + `prisma validate` نجح
-- [x] Prisma schema (PostgreSQL) — `prisma/schema.prisma` (تم التحقق منه)
-- [x] الواجهة `client/`: React 18 + TS + Vite PWA RTL — `tsc` + `vite build` نجحا (اختبارات المحرّك تثبت القواعد؛ الواجهة ما انفحصت بصرياً بمتصفح حقيقي بعد)
-- [x] الهوية: شعار SVG أصلي + مولّد أيقونات PNG (192/512/maskable/180) — الأيقونات مولّدة وموجودة عالـPages
-- [x] CI: كل الـjobs نجحت (shared-tests، server، client، deploy + health check) — run 52523527418
-- [x] GitHub Pages مفعّل ونشر: https://samskatim-dev.github.io/jokerna/
-- [x] `render.yaml` + `Dockerfile` + `docker-compose.yml` + README + ARCHITECTURE + BRAND
-- [ ] نشر السيرفر على Render (يحتاج حساب محمد — Blueprint جاهز، دقيقة عمل)
+## الحالة
+
+### ✅ انعمل بهالجولة (v0.2)
+- [x] **دراسة جواكر** — `docs/JAWAKER-STUDY.md` (مصادر عامة مقروءة فعلياً؛ ما فتحنا التطبيق وما ادّعينا)
+- [x] **تدقيق المشروع قبل v0.2** — `docs/AUDIT.md` (نواقص، أزرار ميتة، نصوص عربية مشوّهة بالكود القديم، مشكلة 13 ورقة × 64px)
+- [x] **هوية جديدة Midnight Royale** — `client/src/styles.css` كامل جديد: variables، تدرجات، ظلال، إضاءة ناعمة، خطوط Cairo + Reem Kufi، RTL، حركات ناعمة + `prefers-reduced-motion`.
+- [x] **مكتبة ألعاب** (12 لعبة): بس **طرنيب** «جاهزة للعب»؛ تركس/بلوت/400/ليخة/هاند/دومينو/جاكارو/لودو/شطرنج/ضامة/بلياردو معلّمة «قريباً» مع سبب صريح لكل وحدة.
+- [x] **شاشات جديدة**: Splash متحرك، رئيسية غنية (بروفايل/رصيد/أصدقاء متصلين/لعب سريع/مع الأصدقاء/إنشاء غرفة/انضمام برمز/الأكثر شعبية/لعبتها مؤخراً/أحداث/مهام/آخر النشاطات)، مكتبة + صفحة تفاصيل لعبة + أنماط + قوانين، تدفق «العب مع الأصدقاء» (لعبة/مقاعد وفرق/إعدادات/رمز ورابط دعوة/واتساب/جاهز/بدء)، طاولة اللعب (خلفية جوخ + حواف خشب، كروت احترافية بنقاط، رفع الكرت عند الاختيار، مؤشر دور، مقاعد بصور وأسماء، شرائح نقاط، شريط مزايدة، سجل، دردشة سريعة، إعدادات/كتم/مغادرة، ملخص جولة/نهاية لعبة)، بروفايل (اسم/مستوى/XP/إحصائيات/شارات/إعدادات)، أصدقاء (بحث/إضافة/دعوة)، نوادي، أحداث وبطولات، متجر، مهام، صدارة.
+- [x] **كروت ورق**: CSS بـ pips لنقاط 2–10، J/Q/K، آص، ظهر كرت بنقش ذهبي، حجم متجاوب (clamp) — 13 ورقة بلا فيض على شاشة 360px.
+- [x] **Router hash + حفظ محلي**: روابط عميقة (`#/game/tarneeb`، `#/join/CODE`) + حالة على الجهاز (localStorage `jokerna:v2`).
+- [x] **بيانات الديمو معلّمة «تجريبي»** بكل مكان (أصدقاء/نوادي/أحداث/متجر/مهام/صدارة/الغرف).
+- [x] **فحص الأنواع**: Deno type-check لكل الواجهة (`tmp/check`) + `node --test shared` 31/31 ناجحة.
+- [x] CI يشغّل `tsc + vite build` وينشر Pages.
+
+### 🔜 الجاي (مرتب)
+1. **تركس (محرّك)**: 4 لاعبين، 4 ممالك × 5 طلبات (شيخ الكبة −75، البنات −25، الديناري −10، اللطوش −15/أكلة، التركس +200/150/100/50)، التدبيل (اختياري)، اختبارات، ثم شاشة طاولة تركس.
+2. **ربط أونلاين حقيقي**: `@colyseus/sdk` بالواجهة + `VITE_SERVER_URL` + إنشاء/انضمام غرفة بكود + إعادة اتصال + نشر Render (Blueprint جاهز — يحتاج حساب محمد).
+3. **حسابات**: JWT (إيميل/ضيف) + Prisma migrations + حفظ مباريات + `/api/me` + أصدقاء حقيقيين.
+4. **اختبار بصري بمتصفح حقيقي** بعد النشر: 360 / 390 / 430 عرض + أفقي — ما صار بعد لأن ما في متصفح بالبيئة.
+5. باقي المحرّكات: بلوت → 400/ليخة/هاند → دومينو/جاكارو/لودو/شطرنج/ضامة/بلياردو.
 
 ## المعاينة
-- https://samskatim-dev.github.io/jokerna/ (واجهة + لعب محلي ضد ٣ بوتات)
+- https://samskatim-dev.github.io/jokerna/
 - https://samskatim-dev.github.io/jokerna/health.json (فحص الصحة الثابت — ok:true)
 
-## الاستئناف / الخطوات الجاية
-1. **فحص بصري على التليون:** افتح رابط المعاينة، جرب جولة كاملة (مزايدة ← حكم ← ١٣ أكلات) وسجل أي خلل بالـCSS/التخطيط (خصوصاً: لوحة الكبّوس مع الشاشات القصيرة، تراكب أسماء المقاعد مع الكروت).
-2. **نشر السيرفر:** Render → New → Blueprint → ريبو `samskatim-dev/jokerna` → انطلق `https://jokerna-server.onrender.com/health`. (مجاني بلا بطاقة؛ بينام ١٥ دقيقة ويصحى ~دقيقة).
-3. **مرحلة ٢ — الربط أونلاين:** ضيف `@colyseus/sdk` للوحة الواجهة، واجهة «لعب مع الأصدقاء» (إنشاء غرفة / كود دعوة)، استقبال `state` المفلوطر (`viewFor`) بدل المحرّك المحلي، إعادة اتصال.
-4. **مرحلة ٣:** حسابات (JWT/Arnmar)، Prisma migrations + Render Postgres، حفظ المباريات والجولات، إحصاءات.
-5. **مرحلة ٤:** ألعاب إضافية (تركس، بلوت، دومينو، لودو، جاكارو)، XP/عملات بسجل معاملات، بطولات، دردشة.
+## ما بدّه إعداد خارجي
+- **استضافة السيرفر (Render)**: مجاني بلا بطاقة (750 ساعة/شهر، نوم بعد 15 دقيقة بلا HTTP/WS، صحوة ~دقيقة). يحتاج محمد يسجّل بجيتهاب و Blueprint. `render.yaml` جاهز.
+- **Postgres**: Render Postgres مجاني 1GB بينتهي بعد 30 يوم → الأفضل Neon/Supabase مجاني.
+- **دومين/جوجل OAuth** لاحقاً حسب الحاجة.
 
-## ملاحظات تقنية مهمة للإستئناف
-- **Colyseus 0.18:** `Room<{ state: State }>` (مش `Room<State>`) وتعيين `this.state = new State()` بدل `setState`. الـtsconfig لازم `allowImportingTsExtensions` و`experimentalDecorators`.
-- **بناء الواجهة:** أيقونات PNG تتولد وقت الـCI عبر `tools/make_icons.py` (Pillow)؛ ما في ملفات PNG بالريبو.
-- **الدفع:** من `tmp/jokerna` تعديل محلي ثم `GITHUB_COMMIT_MULTIPLE_FILES`؛ شغل `node --test shared/test/*.test.ts` محلياً قبل أي دفع للمحرّك.
-- **البيئة:** bash بلا إنترنت ولا git؛ كل `npm install`/build يصير عالـActions.
+## ملاحظات تقنية للإستئناف
+- **Colyseus 0.18:** `Room<{ state: State }>` وتعيين `this.state = new State()`؛ tsconfig فيه `allowImportingTsExtensions` و`experimentalDecorators`.
+- **الواجهة:** React 18 + TS + Vite، مسارات hash، حالة `AppProvider` (state/app.tsx)، كتالوج الألعاب `data/games.ts`، البيانات التجريبية `data/demo.ts`، طاولة الطرنيب `screens/TableScreen.tsx` + `game/useTarneebGame.ts`.
+- **الدفع:** من `tmp/jokerna` ثم `GITHUB_COMMIT_MULTIPLE_FILES` (مع حذف الملفات القديمة التالية: `client/src/components/GameTable.tsx`, `HomeScreen.tsx`, `Logo.tsx`, `Modals.tsx`).
+- **البيئة:** bash بلا إنترنت/جيت/متصفح؛ فحص الواجهة محلياً عبر `deno check --config tmp/check/deno.json tmp/jokerna/client/src/App.tsx`؛ الاختبارات `node --test shared/test/*.test.ts`؛ البناء الفعلي على GitHub Actions.
