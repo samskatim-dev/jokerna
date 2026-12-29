@@ -3,6 +3,7 @@
    ١) الورق يضل ظاهر عالطاولة بعد آخر ورقة ثم يسافر ببطء لمقعد الفائز
    ٢) يد اللاعب أكبر وأعلى
    ٣) الأصدقاء ورا أيقونة (بالواجهة)
+   ٤) الملصقات الصوتية داخل الجيم (زر عالطاولة + شبكة منبثقة)
    ========================================================================== */
 
 /* ---------- ١) جمع الورق: توقّف عالطاولة ← سفر بطيء ← وقفة عند الفائز ← اختفاء ---------- */
@@ -74,4 +75,64 @@
 @media (max-height: 500px) and (orientation: landscape) {
   .hand .card { --card-w: clamp(38px, 8.5vh, 58px); }
   .hand-area { margin-top: -10px; }
+}
+
+/* ---------- ٤) الملصقات الصوتية داخل الجيم: زر عالطاولة + شبكة منبثقة ---------- */
+
+.sticker-dock {
+  position: fixed;
+  z-index: 45;
+  inset-inline-start: 10px;
+  bottom: calc(172px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.sticker-dock-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  line-height: 1;
+  background: linear-gradient(160deg, rgba(28, 20, 6, 0.95), rgba(6, 10, 20, 0.95));
+  border: 1.5px solid var(--gold-300);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 16px rgba(247, 227, 168, 0.25);
+  color: var(--gold-300);
+  animation: dockIn 0.28s ease both;
+}
+
+.sticker-dock-btn:active {
+  transform: scale(0.92);
+}
+
+@keyframes dockIn {
+  from { opacity: 0; scale: 0.7; }
+  to { opacity: 1; scale: 1; }
+}
+
+.sticker-dock-tray {
+  width: min(232px, 62vw);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 10px;
+  border-radius: 18px;
+  background: linear-gradient(165deg, rgba(16, 28, 54, 0.97), rgba(6, 10, 20, 0.97));
+  border: 1px solid var(--line-gold);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(247, 227, 168, 0.2);
+  animation: trayIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+.sticker-dock-tray .sticker-btn {
+  height: 42px;
+  font-size: 24px;
+}
+
+@keyframes trayIn {
+  from { opacity: 0; scale: 0.86; translate: 0 8px; }
+  to { opacity: 1; scale: 1; translate: 0 0; }
 }

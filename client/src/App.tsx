@@ -15,6 +15,7 @@ import { MissionsScreen } from './screens/MissionsScreen.tsx';
 import { Icon, Toasts, cx } from './ui/kit.tsx';
 import { sfx } from './lib/sfx.ts';
 import { Avatar } from './ui/Art.tsx';
+import { StickerDock } from './components/TableChat.tsx';
 
 const TABS: { name: Route['name']; label: string; icon: string; route: Route }[] = [
   { name: 'home', label: 'الرئيسية', icon: 'home', route: { name: 'home' } },
@@ -75,6 +76,7 @@ function Chrome() {
           <Icon name="back" />
         </button>
       )}
+      {isTable && <StickerDock />}
       {!isTable && (
         <nav className="bottom-nav" aria-label="التنقل الرئيسي">
           {TABS.map((t) => {
