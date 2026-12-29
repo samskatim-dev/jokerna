@@ -1,0 +1,376 @@
+/* ==========================================================================
+   v0.4 — استيميشن · جمع ورق أوضح · ملصقات بصوت · كروت أكبر
+   ========================================================================== */
+
+/* كروت أكبر عالطاولة وعلى الجوال (يد اللاعب ١٣ ورقة بتضل لاطة) */
+.card-lg { --w: 92px; }
+
+.hand {
+  --card-w: clamp(40px, 11vw, 66px);
+}
+
+.hand-slot + .hand-slot {
+  margin-inline-start: calc(var(--card-w) * -0.44);
+}
+
+.trick-card .card {
+  --w: clamp(54px, 14.5vw, 86px);
+}
+
+
+/* ---------- جمع الورق: بانر الفائز + شارة على المقعد + عدّاد ينبض ---------- */
+
+.collect-banner {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  z-index: 30;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 22px 12px;
+  border-radius: 22px;
+  min-width: 190px;
+  text-align: center;
+  background: linear-gradient(160deg, rgba(28, 20, 6, 0.95), rgba(6, 10, 20, 0.95));
+  border: 2px solid var(--gold-300);
+  box-shadow: 0 0 0 2px rgba(247, 227, 168, 0.25), 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 34px rgba(247, 227, 168, 0.5);
+  animation: collectBannerIn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+.collect-banner-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: var(--gold-300);
+}
+
+.collect-banner-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.collect-banner-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  color: #fff7e3;
+  text-shadow: 0 2px 10px rgba(247, 227, 168, 0.35);
+}
+
+.collect-banner-note {
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 2px 11px;
+  border-radius: 999px;
+  background: var(--grad-gold);
+  color: #1d1403;
+}
+
+.collect-banner-bad .collect-banner-note {
+  background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+  color: #ffe4e4;
+}
+
+.collect-banner-plain .collect-banner-note {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--warm);
+}
+
+@keyframes collectBannerIn {
+  from { opacity: 0; scale: 0.7; translate: 0 14px; }
+  to { opacity: 1; scale: 1; translate: 0 0; }
+}
+
+.seat-win-flag {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  white-space: nowrap;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--grad-gold);
+  color: #1d1403;
+  font-size: 11.5px;
+  font-weight: 900;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), 0 0 20px rgba(247, 227, 168, 0.75);
+  animation: winFlagPulse 0.85s ease-in-out infinite alternate;
+}
+
+.seat-win-arrow {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid var(--gold-300);
+}
+
+.seat-top .seat-win-flag {
+  top: auto;
+  bottom: -30px;
+}
+
+.seat-top .seat-win-arrow {
+  bottom: auto;
+  top: -7px;
+  border-top: none;
+  border-bottom: 8px solid var(--gold-300);
+}
+
+@keyframes winFlagPulse {
+  from { scale: 1; }
+  to { scale: 1.09; }
+}
+
+.seat-collect {
+  animation: seatWinPulse 0.9s ease-in-out 2 both;
+}
+
+.pill-pop {
+  animation: pillPop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+@keyframes pillPop {
+  0% { scale: 1; }
+  45% { scale: 1.35; background: var(--gold-300); color: #1d1403; }
+  100% { scale: 1; }
+}
+
+/* ---------- استيميشن ---------- */
+
+.seat-team-us { border-color: rgba(212, 164, 71, 0.35); }
+.seat-team-them { border-color: rgba(120, 150, 220, 0.25); }
+
+.est-summary-head,
+.est-sum-row {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr 0.7fr 0.9fr;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.est-summary-head {
+  font-size: 10.5px;
+  color: var(--muted-2);
+  padding-bottom: 2px;
+}
+
+.est-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 8px;
+}
+
+.est-sum-row {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+}
+
+.est-sum-row span { color: var(--warm); font-weight: 700; }
+.est-sum-row b { font-weight: 800; }
+.est-sum-row em { font-style: normal; font-weight: 900; }
+.est-exact em { color: var(--good); }
+.est-miss em { color: var(--bad); }
+.est-carry { color: var(--gold-300); }
+
+.est-bid-tricks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin: 8px 0 10px;
+}
+
+.est-bid-num {
+  min-width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line);
+  color: var(--warm);
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.est-bid-num-on {
+  background: var(--grad-gold);
+  color: #1d1403;
+  border-color: var(--gold-300);
+}
+
+.est-bid-num:disabled,
+.est-bid-trump:disabled,
+.est-estimate-btn:disabled {
+  opacity: 0.28;
+}
+
+.est-bid-trumps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.est-bid-trump {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line);
+  color: var(--warm);
+}
+
+.est-bid-trump b { font-size: 19px; line-height: 1; }
+.est-bid-trump i { font-style: normal; font-size: 9px; color: var(--muted-2); }
+.est-bid-trump-on { border-color: var(--gold-300); background: rgba(212, 164, 71, 0.18); }
+.est-trump-red b { color: #ff7b8a; }
+
+.est-estimate-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  margin: 10px 0;
+}
+
+.est-estimate-btn {
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line);
+  color: var(--warm);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.est-estimate-btn:active {
+  background: var(--grad-gold);
+  color: #1d1403;
+}
+
+.est-estimate-off {
+  opacity: 0.25;
+}
+
+.est-individual {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.pill-over {
+  background: rgba(220, 38, 38, 0.25) !important;
+  color: #ffd0d0 !important;
+  border-color: rgba(220, 38, 38, 0.45) !important;
+}
+
+/* ---------- ملصقات الدردشة ---------- */
+
+.sticker-bar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+
+.sticker-btn {
+  height: 46px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  line-height: 1;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.sticker-btn:active {
+  transform: scale(0.9);
+  background: rgba(212, 164, 71, 0.22);
+}
+
+.chat-sticker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat-sticker em {
+  font-style: normal;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.chat-sticker i {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.sticker-burst {
+  position: fixed;
+  inset-inline: 0;
+  top: 26%;
+  z-index: 160;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  animation: stickerPop 1.85s ease both;
+}
+
+.sticker-burst-emoji {
+  font-size: 96px;
+  line-height: 1;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.65));
+}
+
+.sticker-burst b {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(6, 10, 20, 0.88);
+  border: 1px solid var(--line-gold);
+  color: var(--gold-300);
+  font-size: 13px;
+}
+
+@keyframes stickerPop {
+  0% { opacity: 0; scale: 0.4; }
+  14% { opacity: 1; scale: 1.1; }
+  24% { scale: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; scale: 1.06; }
+}
+
+/* Landscape phones: bigger hand still fits */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hand .card { --card-w: clamp(34px, 7.5vh, 52px); }
+  .trick-card .card { --w: clamp(44px, 15vh, 70px); }
+}

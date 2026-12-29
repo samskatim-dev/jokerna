@@ -1,5 +1,5 @@
-/* JOKERNA service worker: app-shell offline cache (static preview). */
-const CACHE = 'jokerna-shell-v2';
+/* JOKERNA service worker: network-first so a new deploy shows up right away, cache is offline fallback. */
+const CACHE = 'jokerna-shell-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -21,35 +21,19 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Never cache the API or websockets.
-  if (url.pathname.includes('/health') && url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
-          return res;
-        })
-        .catch(() => caches.match('./index.html')),
-    );
-    return;
-  }
-
+  // Network-first for everything same-origin: fresh index.html + fresh hashed assets, cache only as offline fallback.
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req)
-        .then((res) => {
-          if (res.ok && url.origin === self.location.origin) {
-            const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-    }),
+    fetch(req, { cache: 'no-store' })
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then((cached) => cached ?? caches.match('./index.html'))),
   );
 });
