@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: jokerna
+      POSTGRES_PASSWORD: jokerna
+      POSTGRES_DB: jokerna
+    ports:
+      - "5432:5432"
+    volumes:
+      - jokerna_pg:/var/lib/postgresql/data
+  server:
+    build: .
+    environment:
+      PORT: "2567"
+      DATABASE_URL: postgresql://jokerna:jokerna@db:5432/jokerna?schema=public
+      CORS_ORIGIN: "*"
+    ports:
+      - "2567:2567"
+    depends_on:
+      - db
+volumes:
+  jokerna_pg:

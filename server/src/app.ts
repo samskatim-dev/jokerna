@@ -1,0 +1,64 @@
+import { createEndpoint, createRouter, defineRoom, defineServer } from '@colyseus/core';
+import { TarneebRoom } from './rooms/TarneebRoom.ts';
+import { VARIANTS, SEATS } from '@jokerna/shared';
+
+export const SERVICE_NAME = 'jokerna-server';
+export const SERVICE_VERSION = '0.1.0';
+const startedAt = Date.now();
+
+export interface ServerOptions {
+  /** Disable Colyseus playground/logs in production. */
+  quiet?: boolean;
+}
+
+/**
+ * Builds the JOKERNA game server: Express routes (health, variants, rooms
+ * info) plus Colyseus matchmaking with the `tarneeb` room type.
+ * Works both when hosted (Render/Fly/any Node host) and locally.
+ */
+export function createJokernaServer(opts: ServerOptions = {}) {
+  const health = createEndpoint('/health', { method: 'GET' }, async () => ({
+    ok: true,
+    service: SERVICE_NAME,
+    version: SERVICE_VERSION,
+    uptimeSec: Math.round((Date.now() - startedAt) / 1000),
+    now: new Date().toISOString(),
+    games: Object.keys(VARIANTS),
+    seats: SEATS.length,
+  }));
+
+  const variants = createEndpoint('/api/variants', { method: 'GET' }, async () => ({
+    variants: Object.values(VARIANTS),
+  }));
+
+  const gameServer = defineServer({
+    greet: !opts.quiet,
+    rooms: {
+      tarneeb: defineRoom(TarneebRoom),
+    },
+    routes: createRouter({ health, variants }),
+    express: (app) => {
+      // CORS for the static GitHub Pages client.
+      app.use((req, res, next) => {
+        res.header('Access-Control-Allow-Origin', process.env.CORS_ORIGIN ?? '*');
+        res.header('Access-Control-Allow-Headers', 'Content-Type');
+        if (req.method === 'OPTIONS') {
+          res.sendStatus(204);
+          return;
+        }
+        next();
+      });
+      app.get('/', (_req, res) => {
+        res.json({
+          name: 'JOKERNA | جوكرنا API',
+          health: '/health',
+          variants: '/api/variants',
+          roomType: 'tarneeb',
+          builtWith: 'Colyseus + Express',
+        });
+      });
+    },
+  });
+
+  return gameServer;
+}

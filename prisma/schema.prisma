@@ -1,0 +1,106 @@
+// JOKERNA | جوكرنا — PostgreSQL schema (Phase 1)
+// Tables cover accounts, guest-friendly profiles, matches (Tarneeb now, more
+// games later), per-round scoring and friendships. Money/chips are NOT in
+// scope for Phase 1 and must stay out until a licensed model is decided.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MatchStatus {
+  LOBBY
+  PLAYING
+  FINISHED
+  ABANDONED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  email        String?  @unique
+  passwordHash String?
+  displayName  String
+  avatarSeed   String   @default(cuid())
+  locale       String   @default("ar")
+  country      String?
+  isGuest      Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  lastSeenAt   DateTime @default(now())
+
+  seats       MatchSeat[]
+  wins        Int         @default(0)
+  losses      Int         @default(0)
+  gamesPlayed Int         @default(0)
+  rating      Int         @default(1000)
+}
+
+model Match {
+  id          String      @id @default(cuid())
+  kind        String      @default("tarneeb")
+  variantId   String      @default("classic")
+  status      MatchStatus @default(LOBBY)
+  seed        String
+  roomCode    String?     @unique
+  targetScore Int         @default(41)
+  scoreTeamA  Int         @default(0)
+  scoreTeamB  Int         @default(0)
+  winnerTeam  Int?
+  createdAt   DateTime    @default(now())
+  startedAt   DateTime?
+  finishedAt  DateTime?
+
+  seats  MatchSeat[]
+  rounds MatchRound[]
+
+  @@index([status, createdAt])
+}
+
+model MatchSeat {
+  id      String  @id @default(cuid())
+  matchId String
+  match   Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  seat    Int
+  team    Int
+  name    String
+  isBot   Boolean @default(false)
+  userId  String?
+  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([matchId, seat])
+  @@index([userId])
+}
+
+model MatchRound {
+  id           String   @id @default(cuid())
+  matchId      String
+  match        Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  roundNumber  Int
+  dealerSeat   Int
+  declarerSeat Int
+  bid          Int
+  trump        String
+  teamATricks  Int
+  teamBTricks  Int
+  made         Boolean
+  scoredTeamA  Int
+  scoredTeamB  Int
+  createdAt    DateTime @default(now())
+
+  @@unique([matchId, roundNumber])
+}
+
+model Friendship {
+  id        String   @id @default(cuid())
+  userId    String
+  friendId  String
+  status    String   @default("pending") // pending | accepted | blocked
+  createdAt DateTime @default(now())
+
+  @@unique([userId, friendId])
+  @@index([friendId])
+}
