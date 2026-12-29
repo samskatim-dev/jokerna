@@ -3,7 +3,8 @@ import { TarneebRoom } from './rooms/TarneebRoom.ts';
 import { TrixRoom } from './rooms/TrixRoom.ts';
 import { EstimationRoom } from './rooms/EstimationRoom.ts';
 import { LeekhaRoom } from './rooms/LeekhaRoom.ts';
-import { VARIANTS, TRIX_VARIANTS, ESTIMATION_VARIANTS, LEEKHA_VARIANTS, SEATS } from '@jokerna/shared';
+import { FourHundredRoom } from './rooms/FourHundredRoom.ts';
+import { VARIANTS, TRIX_VARIANTS, ESTIMATION_VARIANTS, LEEKHA_VARIANTS, FOUR_HUNDRED_VARIANTS, SEATS } from '@jokerna/shared';
 
 export const SERVICE_NAME = 'jokerna-server';
 export const SERVICE_VERSION = '0.1.0';
@@ -46,6 +47,10 @@ export function createJokernaServer(opts: ServerOptions = {}) {
     variants: Object.values(LEEKHA_VARIANTS),
   }));
 
+  const fourHundredVariants = createEndpoint('/api/fourhundred-variants', { method: 'GET' }, async () => ({
+    variants: Object.values(FOUR_HUNDRED_VARIANTS),
+  }));
+
   const gameServer = defineServer({
     greet: !opts.quiet,
     rooms: {
@@ -53,8 +58,9 @@ export function createJokernaServer(opts: ServerOptions = {}) {
       trix: defineRoom(TrixRoom),
       estimation: defineRoom(EstimationRoom),
       leekha: defineRoom(LeekhaRoom),
+      fourhundred: defineRoom(FourHundredRoom),
     },
-    routes: createRouter({ health, variants, trixVariants, estimationVariants, leekhaVariants }),
+    routes: createRouter({ health, variants, trixVariants, estimationVariants, leekhaVariants, fourHundredVariants }),
     express: (app) => {
       // CORS for the static GitHub Pages client.
       app.use((req, res, next) => {
@@ -74,8 +80,9 @@ export function createJokernaServer(opts: ServerOptions = {}) {
           trixVariants: '/api/trix-variants',
           estimationVariants: '/api/estimation-variants',
           leekhaVariants: '/api/leekha-variants',
+          fourHundredVariants: '/api/fourhundred-variants',
           roomType: 'tarneeb',
-          roomTypes: ['tarneeb', 'trix', 'estimation', 'leekha'],
+          roomTypes: ['tarneeb', 'trix', 'estimation', 'leekha', 'fourhundred'],
           builtWith: 'Colyseus + Express',
         });
       });
