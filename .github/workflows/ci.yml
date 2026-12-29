@@ -43,6 +43,8 @@ jobs:
         run: npm run test -w @jokerna/server
       - name: Validate Prisma schema
         working-directory: server
+        env:
+          DATABASE_URL: postgresql://jokerna:jokerna@localhost:5432/jokerna?schema=public
         run: npx prisma validate --schema ../prisma/schema.prisma
 
   client:
