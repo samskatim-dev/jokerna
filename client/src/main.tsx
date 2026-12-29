@@ -4,10 +4,13 @@ import App from './App.tsx';
 import './styles.css';
 import './styles-v04.css';
 import './styles-v05.css';
+import './styles-v06.css';
 import { applyCatalogPatches } from './data/estimation-catalog.ts';
+import { applyLeekhaCatalogPatch } from './data/leekha-catalog.ts';
 
 // بطاقة استيميشن الجاهزة قبل أول رسم
 applyCatalogPatches();
+applyLeekhaCatalogPatch();
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>

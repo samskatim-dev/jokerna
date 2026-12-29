@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useApp } from '../state/app.tsx';
 import { BOT_NAMES, DEMO_FRIENDS } from '../data/demo.ts';
 import { GAMES, getGame } from '../data/games.ts';
-import { ESTIMATION_VARIANTS, TRIX_VARIANTS, VARIANTS } from '@shared/index.ts';
+import { ESTIMATION_VARIANTS, LEEKHA_VARIANTS, TRIX_VARIANTS, VARIANTS } from '@shared/index.ts';
 import { Avatar, GameArt } from '../ui/Art.tsx';
 import { Icon } from '../ui/kit.tsx';
 import { toast } from '../lib/toast.ts';
@@ -47,7 +47,7 @@ export function PartyScreen({ gameId = 'tarneeb', code }: { gameId?: string; cod
   const game = getGame(gameId) ?? getGame('tarneeb')!;
   const isJoin = !!code;
   const [roomCode] = useState(() => code ?? makeCode());
-  const [variantId, setVariantId] = useState('classic');
+  const [variantId, setVariantId] = useState(game.id === 'leekha' ? 'target101' : game.id === 'terks' ? 'classic' : game.id === 'estimation' ? 'teams30' : 'classic');
   const [copied, setCopied] = useState<'code' | 'link' | null>(null);
   const [seats, setSeats] = useState<PartySeat[]>(() => {
     const base: PartySeat[] = [
@@ -67,6 +67,13 @@ export function PartyScreen({ gameId = 'tarneeb', code }: { gameId?: string; cod
         id: v.id,
         nameAr: v.nameAr,
         note: `${v.kingdoms} ${v.kingdoms === 1 ? 'مملكة' : 'ممالك'} · ${v.doubling ? 'تدبيل' : 'بلا تدبيل'}${v.heartsLeadRestricted ? '' : ' · كبة حرة'}`,
+      }));
+    }
+    if (game.id === 'leekha') {
+      return Object.values(LEEKHA_VARIANTS).map((v) => ({
+        id: v.id,
+        nameAr: v.nameAr,
+        note: `هدف ${v.targetScore} · تمرير ${v.passCards} أوراق${v.forcedTaleekh ? ' · تلييخ إجباري' : ''}`,
       }));
     }
     if (game.id === 'estimation') {

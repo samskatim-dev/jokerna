@@ -2,7 +2,8 @@ import { createEndpoint, createRouter, defineRoom, defineServer } from '@colyseu
 import { TarneebRoom } from './rooms/TarneebRoom.ts';
 import { TrixRoom } from './rooms/TrixRoom.ts';
 import { EstimationRoom } from './rooms/EstimationRoom.ts';
-import { VARIANTS, TRIX_VARIANTS, ESTIMATION_VARIANTS, SEATS } from '@jokerna/shared';
+import { LeekhaRoom } from './rooms/LeekhaRoom.ts';
+import { VARIANTS, TRIX_VARIANTS, ESTIMATION_VARIANTS, LEEKHA_VARIANTS, SEATS } from '@jokerna/shared';
 
 export const SERVICE_NAME = 'jokerna-server';
 export const SERVICE_VERSION = '0.1.0';
@@ -41,14 +42,19 @@ export function createJokernaServer(opts: ServerOptions = {}) {
     variants: Object.values(ESTIMATION_VARIANTS),
   }));
 
+  const leekhaVariants = createEndpoint('/api/leekha-variants', { method: 'GET' }, async () => ({
+    variants: Object.values(LEEKHA_VARIANTS),
+  }));
+
   const gameServer = defineServer({
     greet: !opts.quiet,
     rooms: {
       tarneeb: defineRoom(TarneebRoom),
       trix: defineRoom(TrixRoom),
       estimation: defineRoom(EstimationRoom),
+      leekha: defineRoom(LeekhaRoom),
     },
-    routes: createRouter({ health, variants, trixVariants, estimationVariants }),
+    routes: createRouter({ health, variants, trixVariants, estimationVariants, leekhaVariants }),
     express: (app) => {
       // CORS for the static GitHub Pages client.
       app.use((req, res, next) => {
@@ -67,8 +73,9 @@ export function createJokernaServer(opts: ServerOptions = {}) {
           variants: '/api/variants',
           trixVariants: '/api/trix-variants',
           estimationVariants: '/api/estimation-variants',
+          leekhaVariants: '/api/leekha-variants',
           roomType: 'tarneeb',
-          roomTypes: ['tarneeb', 'trix', 'estimation'],
+          roomTypes: ['tarneeb', 'trix', 'estimation', 'leekha'],
           builtWith: 'Colyseus + Express',
         });
       });

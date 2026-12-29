@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
-const pkgVersion = '0.5.1';
+const pkgVersion = '0.6.0';
 const buildStamp = `${pkgVersion}-${(process.env.GITHUB_SHA ?? Date.now().toString(36)).slice(0, 7)}`;
 
 // base './' so the same bundle works on GitHub Pages (/jokerna/) and any host.
