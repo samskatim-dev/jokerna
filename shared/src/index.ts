@@ -8,3 +8,7 @@ export * from './trix/types.ts';
 export * from './trix/variants.ts';
 export * from './trix/engine.ts';
 export * from './trix/bot.ts';
+export * from './estimation/types.ts';
+export * from './estimation/variants.ts';
+export * from './estimation/engine.ts';
+export * from './estimation/bot.ts';
