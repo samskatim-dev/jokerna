@@ -25,7 +25,9 @@ import { Avatar } from '../ui/Art.tsx';
 import { Icon, Modal, Toggle, cx } from '../ui/kit.tsx';
 import { DEFAULT_SEAT_NAMES, SUIT_GLYPH, seatLabel } from '../lib/format.ts';
 import { sfx } from '../lib/sfx.ts';
-import { QUICK_CHAT } from '../data/demo.ts';
+import { APP_VERSION, BUILD_STAMP } from '../lib/version.ts';
+import { StickerBurst, TableChatPanel, useTableChat } from '../components/TableChat.tsx';
+import { CollectBanner, SeatWinFlag, collectCardStyle } from '../components/CollectFx.tsx';
 
 const SUIT_ORDER: Suit[] = ['s', 'h', 'd', 'c'];
 
@@ -50,13 +52,6 @@ function placeLabel(place: number): string {
   return place === 1 ? 'الأول' : place === 2 ? 'التاني' : place === 3 ? 'التالت' : 'الأخير';
 }
 
-const COLLECT_TARGET: Record<Seat, { left: number; top: number }> = {
-  0: { left: 50, top: 138 },
-  1: { left: 100, top: 50 },
-  2: { left: 50, top: -34 },
-  3: { left: 0, top: 50 },
-};
-
 function TrickCard({
   pc,
   seat,
@@ -70,15 +65,7 @@ function TrickCard({
   collecting?: boolean;
   winner?: Seat;
 }) {
-  const style: CSSProperties = { animationDelay: `${order * 10}ms` };
-  if (collecting && winner !== undefined) {
-    const target = COLLECT_TARGET[winner];
-    style.left = `${target.left}%`;
-    style.top = `${target.top}%`;
-    style.transition = 'left 0.62s cubic-bezier(0.35, 0, 0.2, 1), top 0.62s cubic-bezier(0.35, 0, 0.2, 1), opacity 0.18s ease 0.5s, scale 0.62s ease';
-    style.opacity = 0;
-    style.scale = '0.72';
-  }
+  const style: CSSProperties = collecting && winner !== undefined ? collectCardStyle(winner, order) : { animationDelay: `${order * 10}ms` };
   return (
     <div className={cx('trick-card', `trick-pos-${seat}`, collecting && 'trick-collecting')} style={style}>
       <CardView card={pc.card} size="lg" isTrump={false} />
@@ -92,12 +79,14 @@ function TrixSeatPanel({
   pos,
   names,
   collectWin,
+  collecting,
 }: {
   state: TrixState;
   seat: Seat;
   pos: 'top' | 'left' | 'right';
   names: Partial<Record<Seat, string>>;
   collectWin?: boolean;
+  collecting?: boolean;
 }) {
   const nm = seat === 0 ? 'أنت' : names[seat] ?? DEFAULT_SEAT_NAMES[seat];
   const isTurn = activePhase(state) && state.turn === seat && !collectWin;
@@ -105,8 +94,13 @@ function TrixSeatPanel({
   const cardsLeft = state.hands[seat]?.length ?? 0;
   const outPlace = state.finished.indexOf(seat);
   const contract = state.contract;
+  const lag = collecting && collectWin ? 1 : 0;
+  const tricksShown = Math.max(0, state.tricksWon[seat] - lag);
+  const queensShown = Math.max(0, state.queenTakers[seat] - lag);
+  const diamondsShown = Math.max(0, state.diamondTakers[seat] - lag);
   return (
     <div className={cx('seat', `seat-${pos}`, isTurn && 'seat-turn', isKing && 'seat-declarer', collectWin && 'seat-collect')}>
+      {collectWin && <SeatWinFlag />}
       <span className="seat-avatar-wrap">
         <Avatar name={nm} size={pos === 'top' ? 44 : 38} ring={isTurn} />
         {isKing && (
@@ -122,9 +116,9 @@ function TrixSeatPanel({
       <span className="seat-chips">
         {collectWin && <span className="pill pill-win">فائز</span>}
         <span className={cx('pill', 'pill-score', scoreTone(state.scores[seat]))}>{deltaText(state.scores[seat])}</span>
-        {contract === 'collections' && state.phase === 'playing' && <span className="pill pill-tricks">{state.tricksWon[seat]} أكَلات</span>}
-        {contract === 'queens' && state.phase === 'playing' && <span className="pill pill-tricks">{state.queenTakers[seat]} بنات</span>}
-        {contract === 'diamonds' && state.phase === 'playing' && <span className="pill pill-tricks">{state.diamondTakers[seat]} ديناري</span>}
+        {contract === 'collections' && state.phase === 'playing' && <span className={cx('pill', 'pill-tricks', !lag && 'pill-pop')} key={`tc-${tricksShown}`}>{tricksShown} أكَلات</span>}
+        {contract === 'queens' && state.phase === 'playing' && <span className={cx('pill', 'pill-tricks', !lag && 'pill-pop')} key={`qc-${queensShown}`}>{queensShown} بنات</span>}
+        {contract === 'diamonds' && state.phase === 'playing' && <span className={cx('pill', 'pill-tricks', !lag && 'pill-pop')} key={`dc-${diamondsShown}`}>{diamondsShown} ديناري</span>}
         {contract === 'trix' && outPlace >= 0 && <span className="pill pill-bid">{placeLabel(outPlace + 1)}</span>}
         {contract === 'trix' && outPlace < 0 && state.phase === 'playing' && <span className="pill pill-tricks">{cardsLeft} ورقة</span>}
       </span>
@@ -252,9 +246,7 @@ export function TrixTableScreen({
   const [doublePick, setDoublePick] = useState<string[]>([]);
   const [panel, setPanel] = useState<'none' | 'log' | 'chat' | 'settings'>('none');
   const [confirmLeave, setConfirmLeave] = useState(false);
-  const [chat, setChat] = useState<{ id: number; text: string; who: string }[]>([]);
-  const [showFloater, setShowFloater] = useState(false);
-  const chatId = useRef(0);
+  const chat = useTableChat(data.profile.name);
 
   const names: Partial<Record<Seat, string>> = seatNames ?? {};
 
@@ -343,13 +335,6 @@ export function TrixTableScreen({
     back();
   };
 
-  const sendQuick = (text: string) => {
-    chatId.current += 1;
-    setChat((prev) => [...prev.slice(-30), { id: chatId.current, text, who: data.profile.name }]);
-    setShowFloater(true);
-    window.setTimeout(() => setShowFloater(false), 2200);
-  };
-
   const toggleDoublePick = (id: string) => {
     setDoublePick((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
     sfx.tap();
@@ -390,9 +375,17 @@ export function TrixTableScreen({
         <div className="felt-vignette" aria-hidden="true" />
         <div className="felt-ring" aria-hidden="true" />
 
-        <TrixSeatPanel state={state} seat={2} pos="top" names={names} collectWin={game.collectFx?.winner === 2} />
-        <TrixSeatPanel state={state} seat={1} pos="right" names={names} collectWin={game.collectFx?.winner === 1} />
-        <TrixSeatPanel state={state} seat={3} pos="left" names={names} collectWin={game.collectFx?.winner === 3} />
+        <TrixSeatPanel state={state} seat={2} pos="top" names={names} collectWin={game.collectFx?.winner === 2} collecting={game.collecting} />
+        <TrixSeatPanel state={state} seat={1} pos="right" names={names} collectWin={game.collectFx?.winner === 1} collecting={game.collecting} />
+        <TrixSeatPanel state={state} seat={3} pos="left" names={names} collectWin={game.collectFx?.winner === 3} collecting={game.collecting} />
+
+        {game.collectFx && (
+          <CollectBanner
+            name={nm(game.collectFx.winner)}
+            note={game.collectFx.penalty > 0 ? `${game.collectFx.penalty}−` : 'أخذ الأكلة'}
+            tone={game.collectFx.penalty > 0 ? 'bad' : 'good'}
+          />
+        )}
 
         <div className="table-center">
           {contract && (
@@ -413,16 +406,6 @@ export function TrixTableScreen({
                       <TrickCard key={`collect-${game.collectFx!.id}-${pc.seat}`} pc={pc} seat={pc.seat} order={i} collecting winner={game.collectFx!.winner} />
                     ))
                   : state.trick.map((pc, i) => <TrickCard key={`${state.deal}-${state.seq}-${pc.seat}`} pc={pc} seat={pc.seat} order={i} />)}
-                {game.collectFx && (
-                  <div
-                    className="collect-pouch"
-                    key={`pouch-${game.collectFx.id}`}
-                    style={{ left: `${COLLECT_TARGET[game.collectFx.winner].left}%`, top: `${COLLECT_TARGET[game.collectFx.winner].top}%` }}
-                  >
-                    <b>{nm(game.collectFx.winner)}</b>
-                    <span>{game.collectFx.penalty > 0 ? `${game.collectFx.penalty}−` : 'أخذ الأكلة'}</span>
-                  </div>
-                )}
               </div>
               {state.trick.length === 0 && !game.collectFx && state.phase === 'playing' && state.lastTrick && (
                 <div className="center-note" key={`lt-${state.seq}`}>
@@ -625,27 +608,7 @@ export function TrixTableScreen({
               ))}
           </ul>
         )}
-        {panel === 'chat' && (
-          <>
-            <ul className="chat-list">
-              {chat.length === 0 && <li className="chat-empty">ابعت رسالة سريعة للطاولة (تجريبي — اللاعبين التانيين بوتات).</li>}
-              {chat.map((m) => (
-                <li key={m.id}>
-                  <b>{m.who}</b>
-                  <span>{m.text}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="quick-chat">
-              {QUICK_CHAT.map((q) => (
-                <button key={q.id} type="button" className="quick-chat-btn" onClick={() => sendQuick(q.text)}>
-                  <span>{q.glyph}</span>
-                  {q.text}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
+        {panel === 'chat' && <TableChatPanel messages={chat.messages} onText={chat.sendText} onSticker={chat.sendSticker} />}
         {panel === 'settings' && (
           <div className="settings-list">
             <div className="setting-row">
@@ -670,6 +633,7 @@ export function TrixTableScreen({
                 ))}
               </div>
             </div>
+            <p className="modal-note">نسخة التطبيق: {APP_VERSION} · {BUILD_STAMP}</p>
             <button type="button" className="btn btn-danger btn-block" onClick={() => { setPanel('none'); setConfirmLeave(true); }}>
               مغادرة الطاولة
             </button>
@@ -677,9 +641,11 @@ export function TrixTableScreen({
         )}
       </Modal>
 
-      {showFloater && chat.length > 0 && (
-        <div className="chat-floater" role="status">
-          <b>{chat[chat.length - 1].who}:</b> {chat[chat.length - 1].text}
+      <StickerBurst burst={chat.burst} />
+
+      {chat.notice && (
+        <div className="chat-floater" role="status" key={`floater-${chat.notice.key}`}>
+          {chat.notice.text}
         </div>
       )}
     </div>
