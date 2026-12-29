@@ -16,3 +16,7 @@ export * from './leekha/types.ts';
 export * from './leekha/variants.ts';
 export * from './leekha/engine.ts';
 export * from './leekha/bot.ts';
+export * from './fourhundred/types.ts';
+export * from './fourhundred/variants.ts';
+export * from './fourhundred/engine.ts';
+export * from './fourhundred/bot.ts';
