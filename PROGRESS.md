@@ -1,6 +1,6 @@
 # JOKERNA — PROGRESS
 
-آخر تحديث: 2026-12-29 (بداية المرحلة ٢ — إعادة تصميم شاملة v0.2)
+آخر تحديث: 2026-12-29 (المرحلة ٢ — إعادة تصميم شاملة v0.2 مدفوعة ومنشورة)
 
 ## توجيه محمد (أولويات المرحلة ٢)
 «CRITICAL REDESIGN AND COMPLETE PRODUCT UPGRADE»: دراسة جواكر → تدقيق → هوية جديدة (Midnight Navy / Royal Blue / Luxury Gold / Warm White / Gray) → إعادة بناء كل الشاشات → محرّكات حقيقية (طرنيب ثم تركس…) → اختبار بصري → النظام الحقيقي وإفصاح واضح عن الإعداد الخارجي.
@@ -17,7 +17,6 @@
 - [x] **Router hash + حفظ محلي**: روابط عميقة (`#/game/tarneeb`، `#/join/CODE`) + حالة على الجهاز (localStorage `jokerna:v2`).
 - [x] **بيانات الديمو معلّمة «تجريبي»** بكل مكان (أصدقاء/نوادي/أحداث/متجر/مهام/صدارة/الغرف).
 - [x] **فحص الأنواع**: Deno type-check لكل الواجهة (`tmp/check`) + `node --test shared` 31/31 ناجحة.
-- [x] CI يشغّل `tsc + vite build` وينشر Pages.
 
 ### 🔜 الجاي (مرتب)
 1. **تركس (محرّك)**: 4 لاعبين، 4 ممالك × 5 طلبات (شيخ الكبة −75، البنات −25، الديناري −10، اللطوش −15/أكلة، التركس +200/150/100/50)، التدبيل (اختياري)، اختبارات، ثم شاشة طاولة تركس.
@@ -40,3 +39,9 @@
 - **الواجهة:** React 18 + TS + Vite، مسارات hash، حالة `AppProvider` (state/app.tsx)، كتالوج الألعاب `data/games.ts`، البيانات التجريبية `data/demo.ts`، طاولة الطرنيب `screens/TableScreen.tsx` + `game/useTarneebGame.ts`.
 - **الدفع:** من `tmp/jokerna` ثم `GITHUB_COMMIT_MULTIPLE_FILES` (مع حذف الملفات القديمة التالية: `client/src/components/GameTable.tsx`, `HomeScreen.tsx`, `Logo.tsx`, `Modals.tsx`).
 - **البيئة:** bash بلا إنترنت/جيت/متصفح؛ فحص الواجهة محلياً عبر `deno check --config tmp/check/deno.json tmp/jokerna/client/src/App.tsx`؛ الاختبارات `node --test shared/test/*.test.ts`؛ البناء الفعلي على GitHub Actions.
+
+## نتائج التحقق (2026-12-29 ~15:45 UTC)
+- ✅ دُفع v0.2 لـmain (كوميت d18bb165) — 30 ملف: الواجهة الجديدة كلها + docs + PROGRESS.
+- ✅ CI run 52555513777: **success** (shared tests، server typecheck+tests+prisma، client tsc+vite build، deploy Pages + health check).
+- ✅ المعاينة الحيّة انقرأت فعلياً عبر read_link: الصفحة الرئيسية الجديدة بكل أقسامها (بروفايل، لعب سريع، أصدقاء متصلين، الأكثر شعبية مع «قريباً»، أحداث، مهام، نشاطات) — React شغّال بلا شاشة بيضاء.
+- ⚠️ ما صار اختبار بصري بمتصفح حقيقي (لقطات على 360/390/430 + أفقي): ما في متصفح بهالبيئة. لازم ينعمل بعدين — الخطوة الجاية.
