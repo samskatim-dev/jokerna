@@ -1,0 +1,14 @@
+{
+  "name": "@jokerna/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "JOKERNA shared game engines (Tarneeb rules, cards, seeded RNG, bots). Zero dependencies.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "jokerna",
+  "private": true,
+  "version": "0.1.0",
+  "description": "JOKERNA | جوكرنا — Arabic multiplayer card & table games platform. Phase 1: Tarneeb engine, client (React PWA), Colyseus server, PostgreSQL schema.",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "test:shared": "npm run test -w @jokerna/shared",
+    "typecheck:server": "npm run typecheck -w @jokerna/server",
+    "test:server": "npm run test -w @jokerna/server",
+    "build:client": "npm run build -w @jokerna/client",
+    "test": "npm run test:shared && npm run test:server"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
