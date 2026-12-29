@@ -18,7 +18,9 @@ import { Avatar } from '../ui/Art.tsx';
 import { Icon, Modal, Toggle, cx } from '../ui/kit.tsx';
 import { DEFAULT_SEAT_NAMES, SUIT_GLYPH, SUIT_NAMES, seatLabel, seatRole, statusLine, trumpLabel } from '../lib/format.ts';
 import { sfx } from '../lib/sfx.ts';
-import { QUICK_CHAT } from '../data/demo.ts';
+import { APP_VERSION, BUILD_STAMP } from '../lib/version.ts';
+import { StickerBurst, TableChatPanel, useTableChat } from '../components/TableChat.tsx';
+import { CollectBanner, SeatWinFlag, collectCardStyle } from '../components/CollectFx.tsx';
 import { toast } from '../lib/toast.ts';
 
 function activePhase(state: TarneebState): boolean {
@@ -30,14 +32,17 @@ function lastBidOf(state: TarneebState, seat: Seat): number | 'pass' | null {
   return null;
 }
 
-function SeatPanel({ state, seat, pos, names, collectWin }: { state: TarneebState; seat: Seat; pos: 'top' | 'left' | 'right' | 'bottom'; names: Partial<Record<Seat, string>>; collectWin?: boolean }) {
+function SeatPanel({ state, seat, pos, names, collectWin, collecting }: { state: TarneebState; seat: Seat; pos: 'top' | 'left' | 'right' | 'bottom'; names: Partial<Record<Seat, string>>; collectWin?: boolean; collecting?: boolean }) {
   const isTurn = activePhase(state) && state.turn === seat;
   const bid = lastBidOf(state, seat);
   const isDeclarer = state.declarer === seat;
   const name = seat === 0 ? 'أنت' : names[seat] ?? DEFAULT_SEAT_NAMES[seat];
   const cardsLeft = state.hands[seat]?.length ?? 0;
+  const lag = collecting && collectWin ? 1 : 0;
+  const tricksShown = Math.max(0, state.tricksWon[seat] - lag);
   return (
     <div className={cx('seat', `seat-${pos}`, isTurn && 'seat-turn', isDeclarer && 'seat-declarer', collectWin && 'seat-collect')}>
+      {collectWin && <SeatWinFlag />}
       <span className="seat-avatar-wrap">
         <Avatar name={name} size={pos === 'top' ? 44 : 38} ring={isTurn} />
         {isDeclarer && (
@@ -53,7 +58,7 @@ function SeatPanel({ state, seat, pos, names, collectWin }: { state: TarneebStat
       <span className="seat-chips">
         {collectWin && <span className="pill pill-win">فائز</span>}
         {bid !== null && <span className={cx('pill', bid === 'pass' ? 'pill-pass' : 'pill-bid')}>{bid === 'pass' ? 'بسّ' : `نادى ${bid}`}</span>}
-        {state.phase === 'playing' && <span className="pill pill-tricks">{state.tricksWon[seat]} أكلات</span>}
+        {state.phase === 'playing' && <span className={cx('pill', 'pill-tricks', !lag && 'pill-pop')} key={`tw-${tricksShown}`}>{tricksShown} أكلات</span>}
         {isDeclarer && state.trump && <span className="pill pill-trump">{trumpLabel(state.trump)}</span>}
       </span>
       {seat !== 0 && cardsLeft > 0 && (
@@ -67,14 +72,6 @@ function SeatPanel({ state, seat, pos, names, collectWin }: { state: TarneebStat
     </div>
   );
 }
-
-/** وين بتروح الأوراق عند الجمع — لمقعد الفائز. */
-const COLLECT_TARGET: Record<Seat, { left: number; top: number }> = {
-  0: { left: 50, top: 138 },
-  1: { left: 100, top: 50 },
-  2: { left: 50, top: -34 },
-  3: { left: 0, top: 50 },
-};
 
 function TrickCard({
   pc,
@@ -91,15 +88,7 @@ function TrickCard({
   collecting?: boolean;
   winner?: Seat;
 }) {
-  const style: CSSProperties = { animationDelay: `${order * 10}ms` };
-  if (collecting && winner !== undefined) {
-    const target = COLLECT_TARGET[winner];
-    style.left = `${target.left}%`;
-    style.top = `${target.top}%`;
-    style.transition = 'left 0.62s cubic-bezier(0.35, 0, 0.2, 1), top 0.62s cubic-bezier(0.35, 0, 0.2, 1), opacity 0.18s ease 0.5s, scale 0.62s ease';
-    style.opacity = 0;
-    style.scale = '0.72';
-  }
+  const style: CSSProperties = collecting && winner !== undefined ? collectCardStyle(winner, order) : { animationDelay: `${order * 10}ms` };
   return (
     <div className={cx('trick-card', `trick-pos-${seat}`, collecting && 'trick-collecting')} style={style}>
       <CardView card={pc.card} size="lg" isTrump={!!trumpSuit && pc.card.suit === trumpSuit} />
@@ -164,9 +153,7 @@ export function TableScreen({
   const [picked, setPicked] = useState<string | null>(null);
   const [panel, setPanel] = useState<'none' | 'log' | 'chat' | 'settings'>('none');
   const [confirmLeave, setConfirmLeave] = useState(false);
-  const [chat, setChat] = useState<{ id: number; text: string; who: string }[]>([]);
-  const [showFloater, setShowFloater] = useState(false);
-  const chatId = useRef(0);
+  const chat = useTableChat(data.profile.name);
 
   const names: Partial<Record<Seat, string>> = seatNames ?? {};
 
@@ -249,13 +236,6 @@ export function TableScreen({
     back();
   };
 
-  const sendQuick = (text: string) => {
-    chatId.current += 1;
-    setChat((prev) => [...prev.slice(-30), { id: chatId.current, text, who: data.profile.name }]);
-    setShowFloater(true);
-    window.setTimeout(() => setShowFloater(false), 2200);
-  };
-
   return (
     <div className="table-screen">
       <header className="table-top">
@@ -292,9 +272,13 @@ export function TableScreen({
         <div className="felt-vignette" aria-hidden="true" />
         <div className="felt-ring" aria-hidden="true" />
 
-        <SeatPanel state={state} seat={2} pos="top" names={names} collectWin={game.collectFx?.winner === 2} />
-        <SeatPanel state={state} seat={1} pos="right" names={names} collectWin={game.collectFx?.winner === 1} />
-        <SeatPanel state={state} seat={3} pos="left" names={names} collectWin={game.collectFx?.winner === 3} />
+        <SeatPanel state={state} seat={2} pos="top" names={names} collectWin={game.collectFx?.winner === 2} collecting={game.collecting} />
+        <SeatPanel state={state} seat={1} pos="right" names={names} collectWin={game.collectFx?.winner === 1} collecting={game.collecting} />
+        <SeatPanel state={state} seat={3} pos="left" names={names} collectWin={game.collectFx?.winner === 3} collecting={game.collecting} />
+
+        {game.collectFx && (
+          <CollectBanner name={seatLabel(game.collectFx.winner, names)} note="أخذ الأكلة" tone="good" />
+        )}
 
         <div className="table-center">
           {state.trump && (
@@ -319,16 +303,6 @@ export function TableScreen({
               : state.trick.map((pc, i) => (
                   <TrickCard key={`${state.round}-${state.seq}-${pc.seat}`} pc={pc} seat={pc.seat} trumpSuit={trumpSuit} order={i} />
                 ))}
-            {game.collectFx && (
-              <div
-                className="collect-pouch"
-                key={`pouch-${game.collectFx.id}`}
-                style={{ left: `${COLLECT_TARGET[game.collectFx.winner].left}%`, top: `${COLLECT_TARGET[game.collectFx.winner].top}%` }}
-              >
-                <b>{seatLabel(game.collectFx.winner, names)}</b>
-                <span>أخذ الأكلة</span>
-              </div>
-            )}
           </div>
           {state.trick.length === 0 && state.phase === 'playing' && state.lastTrick && (
             <div className="center-note" key={`lt-${state.seq}`}>
@@ -489,27 +463,7 @@ export function TableScreen({
             ))}
           </ul>
         )}
-        {panel === 'chat' && (
-          <>
-            <ul className="chat-list">
-              {chat.length === 0 && <li className="chat-empty">ابعت رسالة سريعة للطاولة (تجريبي — اللاعبين التانيين بوتات).</li>}
-              {chat.map((m) => (
-                <li key={m.id}>
-                  <b>{m.who}</b>
-                  <span>{m.text}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="quick-chat">
-              {QUICK_CHAT.map((q) => (
-                <button key={q.id} type="button" className="quick-chat-btn" onClick={() => sendQuick(q.text)}>
-                  <span>{q.glyph}</span>
-                  {q.text}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
+        {panel === 'chat' && <TableChatPanel messages={chat.messages} onText={chat.sendText} onSticker={chat.sendSticker} />}
         {panel === 'settings' && (
           <div className="settings-list">
             <div className="setting-row">
@@ -534,14 +488,17 @@ export function TableScreen({
                 ))}
               </div>
             </div>
+            <p className="modal-note">نسخة التطبيق: {APP_VERSION} · {BUILD_STAMP}</p>
             <button type="button" className="btn btn-danger btn-block" onClick={() => { setPanel('none'); setConfirmLeave(true); }}>مغادرة الطاولة</button>
           </div>
         )}
       </Modal>
 
-      {showFloater && chat.length > 0 && (
-        <div className="chat-floater" role="status">
-          <b>{chat[chat.length - 1].who}:</b> {chat[chat.length - 1].text}
+      <StickerBurst burst={chat.burst} />
+
+      {chat.notice && (
+        <div className="chat-floater" role="status" key={`floater-${chat.notice.key}`}>
+          {chat.notice.text}
         </div>
       )}
 
