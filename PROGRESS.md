@@ -1,6 +1,53 @@
 # JOKERNA — PROGRESS
 
-آخر تحديث: 2026-12-29 (v0.4 — استيميشن + جمع ورق أوضح + ملصقات بصوت + كروت أكبر + كاش-باستنغ)
+## v0.6 — «ليخة» جاهزة للعب + دراسة جواكر المعمّقة (2026-12-29)
+
+### أ) شاشة طاولة ليخة — `client/src/screens/LeekhaTableScreen.tsx` + `client/src/game/useLeekhaGame.ts`
+- هوك كامل: تمرير ٣ أوراق (اختيار من الإيد + زر «مرّر ٣ أوراق»)، لعب ورقة قانوني (تعتيم غير القانوني + تلييخ إجباري)، دور بوتات كل ٧٦٠ms بيتوقّف أثناء أنيميشن جمع الورق، سجل لعب، أصوات (deal/card/collect/win/lose).
+- الطاولة: مقاعد الفرق (أنت + شريكك مقعد ٢ ضد ١ و٣)، نقاط الفريقين بالهيدر، رصيد كل لاعب + نقاط الجولة، شريط تمرير مع الاتجاه (يمين/يسار) والجهة اللي بتوصلها الأوراق، تعليم الأوراق الخطرة (Q♠ · 10♦ · كبة) بإطار `.lk-danger`، بانر «أخذ الأكلة» مع عدد النقاط، ملخص جولة (نقاط الجولة + المجموع + مجموع الفريقين)، شاشة نهاية (الفائز = أقل نقاطاً)، دردشة + ١٢ ملصق بصوت + إعدادات (تقليل الحركة/سرعة البوتات).
+- الراوتر `#/game/leekha` في `App.tsx`؛ `PartyScreen` بيعرض أنماط ليخة (١٠١/٥١/١٥١) ويبدأ `target101`؛ الكتالوج: `client/src/data/leekha-catalog.ts` + `applyLeekhaCatalogPatch()` في `main.tsx` → بطاقة ليخة **جاهزة**. (نفس نمط `estimation-catalog.ts`؛ ملف `games.ts` الكبير ما انلمس.)
+- CSS جديد: `client/src/styles-v06.css` (مستورد آخر `main.tsx`).
+
+### ب) غرفة السيرفر — `server/src/rooms/LeekhaRoom.ts`
+- Colyseus؛ السيرفر مرجع الحالة: `applyLeekhaAction` لكل حركة، رؤية مفلترة (`leekhaViewFor`: إيد اللاعب فقط، أوراق تمرير الباقيين مخفية — بس علم «مرّر»)، بوتات للمقاعد الفاضية، rematch، إعادة الجولة الجاية من المضيف (أو بوت إذا المقعد ٠ صار بوت).
+- `server/src/app.ts`: تسجيل غرفة `leekha` + `/api/leekha-variants` + تحديث `/` وroomTypes.
+
+### ج) دراسة جواكر المعمّقة — `docs/JAWAKER-DEEP-STUDY.md`
+- مصادر رسمية جديدة: Google Play (الوصف + مراجعات لاعبين)، blog.jawaker.com (قوانين ليخة/تركس، الهدايا، المجموعات، المسابقات، Champions/Divisions، Rumble، VIP، Premium، مسابقة طرنيب VIP)، helpshift (فهرس المزايا)، jawaker.com/about، jawakergames.com + مصادر قوانين ثالثة.
+- **الحدود مكتوبة صراحة:** ما فتحنا التطبيق ولا الصفحة الداخلية لحساب؛ `jawaker.com/games` رجّع not_there؛ صور المتجر النصية ما فيها أوصاف شاشات. أي ترتيب شاشات = استنتاج معلَّم.
+- الملف فيه: خريطة الطبقات (مكتبة/طاولة/غرف/اجتماعي/هدايا/تقدم/مسابقات/اقتصاد/ثقة)، ١٠ مبادئ تصميم، **جدول تدقيق جوكرنا مقابل جواكر**، شو نُفّذ v0.6، وخطة الجاي.
+
+### د) التحقق
+- `node --test shared/test/*.test.ts` محلياً: **١١٩/١١٩** ✅ (طرنيب ٣١ + تركس ٣٦ + استيميشن ٢٥ + ليخة ٢٧).
+- `deno check --config tmp/check/deno.json tmp/jokerna/client/src/App.tsx`: ✅ بلا أخطاء.
+- typecheck السيرفر و`vite build` على CI (bash بلا node_modules/إنترنت).
+- نسخة: `0.6.0` (package.json ×٣ + vite config + health.json).
+
+**الجاي:** ٤٠٠ ← بلوت ← دومينو ← جاكارو ← لودو (نفس قالب ليخة: shared engine + tests ← hook ← table screen ← room ← catalog patch)؛ ثم نشر Render وربط الأونلاين.
+
+
+## v0.5 — إصلاحات محمد بعد تجربة اللايف (2026-12-29)
+
+### ١) الورق ما بيختفي دغري + انتقال واضح لمقعد الفائز
+- **السبب**: `collectCardStyle` كان يحط `opacity:0` + `left/top` بالستايل المباشر على عناصر جديدة → أول ما ينحذف `state.trick` (آخر ورقة) الكروت المنقولة بتنركّب مخفية فوراً بلا transition، فبيختفي الورق بلا ما يبين لمين رايح.
+- **الحل**: `components/CollectFx.tsx` صار يحدد إحداثيات البداية (`TRICK_CENTER`) والنهاية (`COLLECT_TARGET`) بـ CSS variables، و`client/src/styles-v05.css` (مستورد بآخر `main.tsx`) فيه `@keyframes cardCollect`:
+  - ٠–٢٦٪ (~٤٧٠ms): الورقة الأخيرة تنزل وتضل ظاهرة على الطاولة.
+  - ٢٦–٩٠٪ (~١١٥٠ms): الأوراق تسافر ببطء ووضوح لمقعد الفائز (موجة ٥٥ms بين كل ورقة).
+  - ٩٠–١٠٠٪: وقفة قصيرة عند المقعد ثم اختفاء.
+- بانر الفائز (اسم + صورة) يطلع متأخر ١.١٥s — وقت ما توصل الأوراق لمقعده — و`COLLECT_MS` صار ٢٦٠٠ms عشان اللعب يستنى الحركة كاملة. نفس السلوك بطاولات الطرنيب والتركس والاستيميشن (نفس المكوّن).
+- الورق بيضل ظاهر وسط الطاولة طول الفتة (state.trick) لحد ما تخلص، والحركة من نفس أحداث المحرّك (`trickWon`) فأي لاعب بنفس الطاولة بيشوف نفس الحركة.
+- ما تعدّل `styles.css` ولا `styles-v04.css`: كل التعديلات الجديدة بـ`styles-v05.css` (import بعد v04).
+
+### ٢) يد اللاعب أكبر وأعلى
+- `styles-v05.css`: `--card-w: clamp(48px, 13.2vw, 84px)` (كانت ٤٠–٦٦px) مع تراكب −0.5 (١٣ ورقة بتضل لاطة بالشاشة)، `.hand-area { margin-top: -20px }` + تقليل الـpadding السفلي لـ`.table-bottom` → اليد أقرب للطاولة وأعلى من حافة الشاشة.
+- الوضع الأفقي: `--card-w: clamp(38px, 8.5vh, 58px)` مع رفع −10px.
+
+### ٣) الأصدقاء صاروا ورا أيقونة
+- `screens/HomeScreen.tsx`: انحذف قسم «أصدقاء متصلون» من الواجهة الرئيسية، وانضافت أيقونة أصدقاء بالهيدر (`aria-label="الأصدقاء"`) بتفتح شاشة الأصدقاء، وعليها نقطة إذا في أصدقاء متصلين.
+- نسخة التطبيق صارت `v0.5` (`package.json` لكل الحِزم + `vite.config.ts` + `health.json`) والفوتر بالرئيسية يعرض `APP_VERSION`.
+
+
+آخر تحديث: 2026-12-29 (v0.5 — ٣ إصلاحات محمد: جمع الورق، اليد، الأصدقاء)
 
 ## v0.5 — بداية (2026-12-29): محرّك ليخة
 
@@ -12,7 +59,7 @@
 - النهاية: أول لاعب يوصل الهدف فريقه بيخسر (تعادل بالنقاط = تعادل). الأنماط: `target101` (الافتراضي)، `target51`، `target151` — نفس الـids بالكتالوج.
 - البوت (`leekha/bot.ts`): يمرّر الأخطر أولاً (Q♠ ← 10♦ ← الكبات العالية)، يتجنّب أكل النقاط، وإذا الشريك رابح بيكبّس عليه النقاط. `leekhaChoosePass/Play` + `leekhaBotAction` + `playLeekhaOut`.
 - اختبارات: ٢٠ (`leekha.test.ts`) + ٧ (`leekha-bot.test.ts`) = **٢٧ جديدة**، المجموع **١١٩/١١٩** محلياً.
-- ناقص: شاشة طاولة ليخة + غرفة سيرفر (`LeekhaRoom`) + كتالوج «جاهز». (كتالوج games.ts بعده يقول pending قديم — بدّه تحديث مع الشاشة.)
+- ناقص: شاشة طاولة ليخة + غرفة سيرفر (`LeekhaRoom`) + كتالوج «جاهز».
 
 ## v0.4 — هالجولة (2026-12-29)
 
@@ -108,20 +155,19 @@
 - https://samskatim-dev.github.io/jokerna/health.json
 
 ## التحقق
-- ✅ `node --test shared/test/*.test.ts`: **119/119** (31 طرنيب + 36 تركس + 25 استيميشن + 27 ليخة) محلياً.
+- ✅ `node --test shared/test/*.test.ts`: **67/67** (31 طرنيب + 26 تركس + 10 بوت تركس) محلياً.
 - ✅ `deno check` لكل واجهة العميل بلا أخطاء (محلياً).
-- ✅ CI أخضر بالكامل (run 52564640292 على d974188): shared tests + server typecheck/tests/prisma + client tsc/vite + Pages deploy + health check.
-- ✅ الموقع اللايف: `health.json` يقول `{"ok":true,"version":"0.4.0"}` والصفحة الرئيسية تحمّل.
+- ✅ CI أخضر بالكامل (run 52561443321 على 5d5a200): shared tests + server typecheck/tests/prisma + client tsc/vite + Pages deploy + health check.
+- ✅ الموقع اللايف فيه «تركس — ٤ ممالك · ٥ طلبات» بالرئيسية والمكتبة، و`health.json` يقول `ok:true`.
 - ⏳ اختبار بصري بمتصفح حقيقي (جوال صغير + أفقي): طاولة تركس، جمع الورق، الأوراق الجديدة، المكتبة — لسا ما صار (ما في متصفح بالبيئة).
 
 ## الجاي (مرتّب)
 1. اختبار بصري بمتصفح حقيقي (360/390/430 + أفقي).
-2. محرّكات الألعاب التالية حسب شعبية المكتبة: استيميشن (مصري/شامي) ← ليخة ← ٤٠٠ ← بلوت ← دومينو. لكل واحد: محرّك مستقل + variants + اختبارات + شاشة + غرفة سيرفر (نفس نمط tarneeb/trix). (استيميشن خلص؛ ليخة محرّك خلص — ناطر الشاشة والسيرفر.)
+2. محرّكات الألعاب التالية حسب شعبية المكتبة: استيميشن (مصري/شامي) ← ليخة ← ٤٠٠ ← بلوت ← دومينو. لكل واحد: محرّك مستقل + variants + اختبارات + شاشة + غرفة سيرفر (نفس نمط tarneeb/trix).
 3. ربط الواجهة بالسيرفر للأونلاين الحقيقي (`@colyseus/sdk` + `VITE_SERVER_URL`) بعد ما ينشر Render.
 4. حسابات JWT + Prisma migrations + حفظ مباريات.
 
 ## ملاحظات تقنية للاستئناف
-- **ليخة**: `shared/src/leekha/{types,variants,engine,bot}.ts`؛ `createLeekhaGame({seed, variant})` / `applyLeekhaAction(state, action)` / `leekhaBotAction(state, seat)` / `playLeekhaOut(state)` / `legalLeekhaPlays` / `leekhaTrickWinner` / `leekhaCardPoints` / `passRecipient`. المراحل: `passing → playing → dealEnd → gameEnd`. الأنماط: `target101` (افتراضي) · `target51` · `target151`.
 - **تركس**: `shared/src/trix/{types,variants,engine,bot}.ts`؛ `createTrixGame({seed, variant})` / `applyTrixAction(state, action)` / `trixBotAction(state, seat)` / `playTrixOut(state)` / `legalContracts` / `legalPlays` / `doublableCards` / `mustPass`. الحالة كلها JSON (`schema:1`, `rng`, `layout`, `doubledQueens`, `doubleQueue`, `dealDelta`, `history`).
 - **الواجهة**: `game/useTrixGame.ts` (بوتات كل 760ms + جمع) · `game/useCollectFx.ts` (COLLECT_MS=720) · `screens/TrixTableScreen.tsx` · `screens/TableScreen.tsx` (نفس الجمع) · `data/games.ts` (26 لعبة + COUNTRIES/REGIONS) · `screens/LibraryScreen.tsx` (فلاتر + صفحة اللعبة).
 - **النشر**: الدفع عبر `GITHUB_COMMIT_MULTIPLE_FILES` من `tmp/jokerna`.
