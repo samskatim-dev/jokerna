@@ -128,7 +128,7 @@ export function useTarneebGame(options: TarneebGameOptions = {}) {
         for (const ev of res.events) {
           if (ev.type === 'trickWon') {
             triggerCollect(`${prev.round}:${res.state.seq}`, ev.winner, ev.cards, 0);
-            if (sound) sfx.collect();
+            sfx.collect();
           }
         }
         if (sound) {

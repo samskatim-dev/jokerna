@@ -153,7 +153,7 @@ export function useTrixGame(options: TrixGameOptions = {}) {
         for (const ev of res.events) {
           if (ev.type === 'trickWon') {
             triggerCollect(`trix:${prev.deal}:${res.state.seq}`, ev.winner, ev.cards, ev.penalty);
-            if (sound) sfx.collect();
+            sfx.collect();
           }
           if (ev.type === 'dealScored' && sound) {
             const mine = ev.summary.delta[TRIX_HUMAN_SEAT];
