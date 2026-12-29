@@ -1,0 +1,29 @@
+RND-TOOLKIT offline compat check — 2026-12-29
+node v24.14.0, pins: 15 packages
+
+PASS three@0.187.0 — no peer deps (license MIT)
+PASS @dimforge/rapier3d-compat@0.21.0 — no peer deps (license Apache-2.0)
+PASS postprocessing@6.39.6 peer three@>= 0.168.0 < 0.188.0 — pinned 0.187.0 satisfies
+PASS @recast-navigation/core@0.44.0 — no peer deps (license MIT)
+PASS @recast-navigation/three@0.44.0 peer three@0.x.x — pinned 0.187.0 satisfies
+PASS @recast-navigation/three@0.44.0 peer @types/three@0.x.x — pinned 0.187.0 satisfies
+PASS three-mesh-bvh@0.10.1 peer three@>= 0.159.0 — pinned 0.187.0 satisfies
+PASS vite@8.4.6 — no peer deps (license MIT)
+PASS @types/three@0.187.0 — no peer deps (license MIT)
+PASS @gltf-transform/cli@4.5.1 — no peer deps (license MIT)
+PASS @gltf-transform/core@4.5.1 — no peer deps (license MIT)
+PASS @gltf-transform/functions@4.5.1 — no peer deps (license MIT)
+PASS @gltf-transform/extensions@4.5.1 — no peer deps (license MIT)
+PASS meshoptimizer@1.3.0 — no peer deps (license MIT)
+PASS stats.js@0.17.0 — no peer deps (license MIT)
+PASS lil-gui@0.21.0 — no peer deps (license MIT)
+
+Rejected / alternative candidates vs the pins:
+- three@0.188.0 — no peers | latest on npm; rejected for the WebGL stack for now (see above). OK only for pure three + WebGPURenderer.
+- @dimforge/rapier3d@0.21.0 — no peers | alternative: smaller package, but wasm file must be served (Vite static import), needs bundler setup.
+- three-pathfinding@1.3.0 — three@0.x.x vs 0.187.0: ok | alternative: pure-JS A* on a pre-baked navmesh, tiny, no wasm; no runtime navmesh generation.
+- draco3d@1.5.9 — no peers | alternative compression; three already ships DRACOLoader + decoder files in addons (r187).
+- @react-three/fiber@9.8.2 — react@>=19 <19.4 (not pinned); react-dom@>=19 <19.4 (not pinned); three@>=0.156 vs 0.187.0: ok | rejected for jokerna client: it runs react ^18.3.1.
+- @react-three/drei@10.7.9 — react@^19 (not pinned); react-dom@^19 (not pinned); @react-three/fiber@^9.0.0 (not pinned); three@>=0.159 vs 0.187.0: ok | rejected for the same reason (react 19 only).
+
+Result: ALL PASS
