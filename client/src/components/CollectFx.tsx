@@ -27,7 +27,7 @@ export const COLLECT_CARD_STAGGER_MS = 55;
 
 /**
  * ستايل الكارت وقت الجمع: CSS keyframes (cardCollect) بتتحرك من مكانها عالطاولة
- * لم��عد الفائز. ما منحط opacity:0 بالستايل المباشر — أول ما ينتركّب الكارت بيضل ظاهر
+ * لمقعد الفائز. ما منحط opacity:0 بالستايل المباشر — أول ما ينتركّب الكارت بيضل ظاهر
  * عالطاولة مدة التوقّف، بعدها يسافر ببطء، وبالآخر يختفي.
  */
 export function collectCardStyle(winner: Seat, seat: Seat, order: number): CSSProperties {
