@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="160" viewBox="0 0 640 160" role="img" aria-label="JOKERNA جوكرنا">
+  <defs>
+    <linearGradient id="jkGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6D77A"/>
+      <stop offset="1" stop-color="#C9962E"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="160" rx="28" fill="#0B1220"/>
+  <rect x="6" y="6" width="628" height="148" rx="23" fill="none" stroke="url(#jkGold)" stroke-width="2" opacity="0.55"/>
+  <g transform="translate(36,32) scale(1.5)">
+    <rect width="64" height="64" rx="14" fill="#0E1830"/>
+    <rect x="3.5" y="3.5" width="57" height="57" rx="11.5" fill="none" stroke="url(#jkGold)" stroke-width="2.5"/>
+    <path d="M19 30 L17.5 17.5 L26.5 23.5 Z" fill="#D94848"/>
+    <path d="M32 26.5 L32 13.5 L39 23.5 Z" fill="#2FAE6A"/>
+    <path d="M45 30 L46.5 17.5 L37.5 23.5 Z" fill="#D4A63A"/>
+    <circle cx="18" cy="17" r="2.2" fill="#F6D77A"/>
+    <circle cx="32" cy="13" r="2.2" fill="#F6D77A"/>
+    <circle cx="46" cy="17" r="2.2" fill="#F6D77A"/>
+    <rect x="18" y="29" width="28" height="8" rx="4" fill="url(#jkGold)"/>
+    <path d="M34 37 h6 v10.5 a6 6 0 0 1 -12 0 v-1.5" fill="none" stroke="url(#jkGold)" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text x="166" y="92" font-family="Cairo, 'Segoe UI', Tahoma, sans-serif" font-size="66" font-weight="900" letter-spacing="8" fill="url(#jkGold)">JOKERNA</text>
+  <text x="170" y="130" font-family="Cairo, 'Segoe UI', Tahoma, sans-serif" font-size="28" font-weight="700" fill="#F0C75E" letter-spacing="2">جوكرنا · ألعاب ورق وطاولة عربية</text>
+</svg>
