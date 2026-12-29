@@ -2,16 +2,21 @@
    v0.5 — إصلاحات محمد بعد تجربة اللايف:
    ١) الورق يضل ظاهر عالطاولة بعد آخر ورقة ثم يسافر ببطء لمقعد الفائز
    ٢) يد اللاعب أكبر وأعلى
-   ٣) الأصدقاء ��ورق ايق؎نة بالواجهة)
+   ٣) الأصدقاء ورا أيقونة (بالواجهة)
    ========================================================================== */
 
-/* ---------- ء) جمع الورق: توقؑ٩ على الطاولةءـ سفصر بطيء م وقفة عند الفائز إ	 اختفاء ---------- */
+/* ---------- ١) جمع الورق: توقّف عالطاولة ← سفر بطيء ← وقفة عند الفائز ← اختفاء ---------- */
+
+/* نقطة البداية لكل مقعد = نفس left/top تبعت .trick-pos-N (بلا أي قفزة) */
+.trick-card.trick-collecting.trick-pos-0 { --cx0: 50%; --cy0: 100%; }
+.trick-card.trick-collecting.trick-pos-1 { --cx0: 78%; --cy0: 50%; }
+.trick-card.trick-collecting.trick-pos-2 { --cx0: 50%; --cy0: 0%; }
+.trick-card.trick-collecting.trick-pos-3 { --cx0: 22%; --cy0: 50%; }
 
 .trick-card.trick-collecting {
-  /* نفس left/top/transform تبعت .trick-pos-N — بلا أي قفزة عند بداية الحركة */
   left: var(--cx0);
   top: var(--cy0);
-  /* مده: يغلل animation:none!important على .trick-collecting القديم */
+  /* مهم: يغلب animation:none!important على .trick-collecting القديم */
   animation: cardCollect 1.8s linear both !important;
   animation-delay: var(--collect-delay, 0ms) !important;
   pointer-events: none;
@@ -40,7 +45,7 @@
   }
 }
 
-/* بانر الفائز يطلع وقت ما توصل الأوراق لمدقعده */
+/* بانر الفائز يطلع وقت ما توصل الأوراق لمقعده */
 .collect-banner {
   animation-delay: 1.15s;
 }

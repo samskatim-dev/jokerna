@@ -6,6 +6,7 @@ import { Avatar, GameArt, Logo } from '../ui/Art.tsx';
 import { DemoTag, Icon, Modal, ProgressBar, SectionHeader } from '../ui/kit.tsx';
 import { sfx } from '../lib/sfx.ts';
 import { toast } from '../lib/toast.ts';
+import { APP_VERSION } from '../lib/version.ts';
 
 export function HomeScreen() {
   const { data, go, updateProfile } = useApp();
@@ -22,7 +23,7 @@ export function HomeScreen() {
   const quick = [
     { key: 'quick', icon: 'bolt', title: 'لعب سريع', sub: 'طرنيب ضد ٣ بوتات', action: () => { sfx.tap(); go({ name: 'table', gameId: 'tarneeb', variantId: 'classic', mode: 'solo' }); } },
     { key: 'friends', icon: 'friends', title: 'مع الأصدقاء', sub: 'أنشئ غرفة وادعُ', action: () => { sfx.tap(); go({ name: 'party', gameId: 'tarneeb' }); } },
-    { key: 'create', icon: 'plus', title: 'إنشاء%غرفة', sub: 'رمز دعوة خاص', action: () => { sfx.tap(); go({ name: 'party', gameId: 'tarneeb' }); } },
+    { key: 'create', icon: 'plus', title: 'إنشاء غرفة', sub: 'رمز دعوة خاص', action: () => { sfx.tap(); go({ name: 'party', gameId: 'tarneeb' }); } },
     { key: 'join', icon: 'lock', title: 'انضمام برمز', sub: 'عندك رمز؟', action: () => { sfx.tap(); setJoinOpen(true); } },
   ];
 
@@ -138,7 +139,7 @@ export function HomeScreen() {
         <div className="h-scroll">
           {DEMO_EVENTS.map((ev) => (
             <button key={ev.id} type="button" className="event-card" style={{ background: `linear-gradient(135deg, ${ev.accent[0]}, ${ev.accent[1]})` }} onClick={() => go({ name: 'events' })}>
-              <span className="event-status">{ev.status === 'open' ? 'الثسثйيم مفتوح' : ev.status === 'live' ? 'مباشر' : 'قريباً'}</span>
+              <span className="event-status">{ev.status === 'open' ? 'التسجيل مفتوح' : ev.status === 'live' ? 'مباشر' : 'قريباً'}</span>
               <b>{ev.title}</b>
               <i>{ev.game} · {ev.startsAt}</i>
               <span className="event-prize">
@@ -184,7 +185,7 @@ export function HomeScreen() {
 
       <footer className="home-foot">
         <span>JOKERNA · جوكرنا</span>
-        <span>نسخة 0.2 — معاينة</span>
+        <span>نسخة {APP_VERSION} — معاينة</span>
       </footer>
 
       <Modal open={joinOpen} onClose={() => setJoinOpen(false)} kicker="غرفة خاصة" title="انضم برمز الغرفة">
@@ -202,7 +203,7 @@ export function HomeScreen() {
           <button type="button" className="btn btn-gold" onClick={submitCode}>انضمام</button>
           <button type="button" className="btn btn-ghost" onClick={() => setJoinOpen(false)}>إلغاء</button>
         </div>
-        <p className="modal-note">ملاحظة: الغرف الجماعية الحقيقية بتحتاج السيرفر (الخطوة الجاية) — هلق الغرفة بتفتح تجريبياً بالبوتات.</p>
+        <p className="modal-note">ملاحظة: الغرفة الجماعية الحقيقية بتحتاج السيرفر (الخطوة الجاية) — هلق الغرفة بتفتح تجريبياً بالبوتات.</p>
       </Modal>
 
       <Modal open={notifOpen} onClose={() => setNotifOpen(false)} kicker="إشعارات" title="ما في جديد">

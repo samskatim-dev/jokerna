@@ -15,7 +15,7 @@ export default defineConfig({
     {
       name: 'jokerna-cache-bust',
       transformIndexHtml(html) {
-        // كاش-باستنغ لللفات public (manifest/favicon) عشان الجوال يجيب النسخة الجديدة
+        // كاش-باستنغ لملفات public (manifest/favicon) عشان الجوال يجيب النسخة الجديدة
         return html
           .replace('./manifest.webmanifest', `./manifest.webmanifest?v=${buildStamp}`)
           .replace('./favicon.svg', `./favicon.svg?v=${buildStamp}`)

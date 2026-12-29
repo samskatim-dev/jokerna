@@ -2,14 +2,6 @@ import type { CSSProperties } from 'react';
 import type { Seat } from '@shared/index.ts';
 import { Avatar } from '../ui/Art.tsx';
 
-/** نقاط بداية الأوراق على الطاولة (مركز كل مقعد نسبةً لمنطقة الورق .trick-area). */
-export const TRICK_CENTER: Record<Seat, { left: number; top: number }> = {
-  0: { left: 50, top: 100 },
-  1: { left: 78, top: 50 },
-  2: { left: 50, top: 0 },
-  3: { left: 22, top: 50 },
-};
-
 /** وين بتروح الأوراق عند الجمع — لمقعد الفائز. */
 export const COLLECT_TARGET: Record<Seat, { left: number; top: number }> = {
   0: { left: 50, top: 138 },
@@ -27,15 +19,13 @@ export const COLLECT_CARD_STAGGER_MS = 55;
 
 /**
  * ستايل الكارت وقت الجمع: CSS keyframes (cardCollect) بتتحرك من مكانها عالطاولة
- * لمقعد الفائز. ما منحط opacity:0 بالستايل المباشر — أول ما ينتركّب الكارت بيضل ظاهر
- * عالطاولة مدة التوقّف، بعدها يسافر ببطء، وبالآخر يختفي.
+ * لمقعد الفائز. نقطة البداية (--cx0/--cy0) من CSS حسب كلاس .trick-pos-N تبع المقعد،
+ * وهون بس الهدف (--cx1/--cy1) والترتيب. ما منحط opacity:0 بالستايل المباشر —
+ * أول ما ينتركّب الكارت بيضل ظاهر عالطاولة مدة التوقّف، بعدها يسافر ببطء، وبالآخر يختفي.
  */
-export function collectCardStyle(winner: Seat, seat: Seat, order: number): CSSProperties {
-  const from = TRICK_CENTER[seat] ?? TRICK_CENTER[0];
-  const to = COLLECT_TARGET[winner] ?? COLLECT_TARGET[seat] ?? TRICK_CENTER[seat] ?? TRICK_CENTER[0];
+export function collectCardStyle(winner: Seat, order: number): CSSProperties {
+  const to = COLLECT_TARGET[winner] ?? COLLECT_TARGET[0];
   return {
-    ['--cx0' as string]: `${from.left}%`,
-    ['--cy0' as string]: `${from.top}%`,
     ['--cx1' as string]: `${to.left}%`,
     ['--cy1' as string]: `${to.top}%`,
     ['--collect-delay' as string]: `${order * COLLECT_CARD_STAGGER_MS}ms`,
