@@ -6,6 +6,7 @@ import { GameDetailScreen, LibraryScreen } from './screens/LibraryScreen.tsx';
 import { PartyScreen } from './screens/PartyScreen.tsx';
 import { TableScreen } from './screens/TableScreen.tsx';
 import { TrixTableScreen } from './screens/TrixTableScreen.tsx';
+import { EstimationTableScreen } from './screens/EstimationTableScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
 import { ClubsScreen, FriendsScreen, LeaderboardScreen } from './screens/SocialScreens.tsx';
 import { EventsScreen } from './screens/EventsScreen.tsx';
@@ -37,6 +38,9 @@ function ScreenRouter() {
     case 'table':
       if (route.gameId === 'terks') {
         return <TrixTableScreen variantId={route.variantId} code={route.code} seatNames={route.seatNames} mode={route.mode} />;
+      }
+      if (route.gameId === 'estimation') {
+        return <EstimationTableScreen variantId={route.variantId} code={route.code} seatNames={route.seatNames} mode={route.mode} />;
       }
       return <TableScreen variantId={route.variantId} code={route.code} seatNames={route.seatNames} mode={route.mode} />;
     case 'profile':

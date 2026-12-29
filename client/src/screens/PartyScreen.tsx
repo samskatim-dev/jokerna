@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useApp } from '../state/app.tsx';
 import { BOT_NAMES, DEMO_FRIENDS } from '../data/demo.ts';
 import { GAMES, getGame } from '../data/games.ts';
-import { TRIX_VARIANTS, VARIANTS } from '@shared/index.ts';
+import { ESTIMATION_VARIANTS, TRIX_VARIANTS, VARIANTS } from '@shared/index.ts';
 import { Avatar, GameArt } from '../ui/Art.tsx';
 import { Icon } from '../ui/kit.tsx';
 import { toast } from '../lib/toast.ts';
@@ -67,6 +67,13 @@ export function PartyScreen({ gameId = 'tarneeb', code }: { gameId?: string; cod
         id: v.id,
         nameAr: v.nameAr,
         note: `${v.kingdoms} ${v.kingdoms === 1 ? 'مملكة' : 'ممالك'} · ${v.doubling ? 'تدبيل' : 'بلا تدبيل'}${v.heartsLeadRestricted ? '' : ' · كبة حرة'}`,
+      }));
+    }
+    if (game.id === 'estimation') {
+      return Object.values(ESTIMATION_VARIANTS).map((v) => ({
+        id: v.id,
+        nameAr: v.nameAr,
+        note: `${v.teams ? 'فرق' : 'فردي'} · ${v.rounds !== null ? `${v.rounds} جولة` : `حتى ${v.targetScore} نقطة`}${v.carryDouble ? ' · صعايدة' : ''}`,
       }));
     }
     return Object.values(VARIANTS).map((v) => ({
