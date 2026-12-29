@@ -8,6 +8,7 @@ import { TableScreen } from './screens/TableScreen.tsx';
 import { TrixTableScreen } from './screens/TrixTableScreen.tsx';
 import { EstimationTableScreen } from './screens/EstimationTableScreen.tsx';
 import { LeekhaTableScreen } from './screens/LeekhaTableScreen.tsx';
+import { FourHundredTableScreen } from './screens/FourHundredTableScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
 import { ClubsScreen, FriendsScreen, LeaderboardScreen } from './screens/SocialScreens.tsx';
 import { EventsScreen } from './screens/EventsScreen.tsx';
@@ -46,6 +47,9 @@ function ScreenRouter() {
       }
       if (route.gameId === 'leekha') {
         return <LeekhaTableScreen variantId={route.variantId} code={route.code} seatNames={route.seatNames} mode={route.mode} />;
+      }
+      if (route.gameId === 'tarneeb400') {
+        return <FourHundredTableScreen variantId={route.variantId} code={route.code} seatNames={route.seatNames} mode={route.mode} />;
       }
       return <TableScreen variantId={route.variantId} code={route.code} seatNames={route.seatNames} mode={route.mode} />;
     case 'profile':
