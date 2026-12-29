@@ -32,7 +32,7 @@ const BOT_DELAY_MS = 850;
  * Lobby fills seats 0..3. The room owns one authoritative TarneebState and
  * broadcasts a per-seat view (a player only ever receives their own hand).
  */
-export class TarneebRoom extends Room<JokernaRoomState> {
+export class TarneebRoom extends Room<{ state: JokernaRoomState }> {
   override maxClients = 4;
   private game: TarneebState | null = null;
   private seatOf = new Map<string, Seat>();
@@ -40,7 +40,7 @@ export class TarneebRoom extends Room<JokernaRoomState> {
   private botSeats = new Set<Seat>();
 
   override onCreate(options: JoinOptions = {}) {
-    this.setState(new JokernaRoomState());
+    this.state = new JokernaRoomState();
     const variantId = options.variant && VARIANTS[options.variant] ? options.variant : 'classic';
     this.state.variantId = variantId;
     this.state.roomPhase = 'lobby';
