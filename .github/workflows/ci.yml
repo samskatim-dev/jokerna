@@ -1,0 +1,94 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: jokerna-ci
+  cancel-in-progress: true
+
+jobs:
+  shared-tests:
+    name: shared (tarneeb engine tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run engine tests (zero dependencies)
+        working-directory: shared
+        run: node --test test/*.test.ts
+
+  server:
+    name: server (typecheck + health tests + prisma)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install workspaces
+        run: npm install --no-audit --no-fund
+      - name: Typecheck server
+        run: npm run typecheck -w @jokerna/server
+      - name: Server health tests
+        run: npm run test -w @jokerna/server
+      - name: Validate Prisma schema
+        working-directory: server
+        run: npx prisma validate --schema ../prisma/schema.prisma
+
+  client:
+    name: client (typecheck + vite build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install workspaces
+        run: npm install --no-audit --no-fund
+      - name: Generate PWA icons (PNG) from brand mark
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tools/make_icons.py
+      - name: Build client (tsc + vite)
+        run: npm run build -w @jokerna/client
+      - name: Show build output
+        run: ls -la client/dist && du -sh client/dist
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: client/dist
+
+  deploy:
+    name: deploy (GitHub Pages + health check)
+    needs: [shared-tests, server, client]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Health check the live preview
+        run: |
+          set -e
+          URL="${{ steps.deployment.outputs.page_url }}"
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "${URL}health.json" -o /tmp/health.json; then break; fi
+            sleep 5
+          done
+          cat /tmp/health.json
+          echo
+          grep -q '"ok":true' /tmp/health.json
+          curl -fsS -o /tmp/index.html -w "index status: %{http_code}\n" "${URL}"
+          grep -q "JOKERNA" /tmp/index.html
+          echo "Health check passed: ${URL}"
